@@ -6,7 +6,7 @@ Rules for working from this list:
 - One item (or a few tightly related items) per branch and pull request. Never bundle with the AI setup files.
 - Items marked **owner decision** need an answer from the plugin owner before coding.
 - After merging an item, tick it here and in docs/tasks/backlog.md, and remove it from docs/known-issues.md.
-- C1-C8, C14, C28 and C32 are done on ai-native-dev-setup. Other items remain open.
+- C1-C8, C11, C14, C28 and C32 are done. C1-C8, C11 and C14 are on `fix/c1-c8-security-tests-1-4`; C28 and C32 were done on `ai-native-dev-setup`. Other items remain open.
 
 ## Security (do first)
 

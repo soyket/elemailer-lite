@@ -1,25 +1,25 @@
 # Current task
 
 ## Goal
-Add a reproducible WordPress test environment and first automated tests for Elemailer Lite: wp-env setup, PHPUnit unit tests for `Helpers\Util`, and a WordPress smoke test. Test tooling and docs only; no plugin runtime behavior changes and no changes to `master`.
+Owner review of `fix/c1-c8-security-tests-1-4`: C1-C8/C11/C14 fixes, automated smoke/integration/email tests in GitHub Actions, bundled branding logo, and the Elementor current-editor save-template restriction. No changes to `master` without explicit owner approval.
 
 ## Scope / out of scope
-In scope: `.wp-env.json`, `phpunit.xml.dist`, `tests/`, npm and Composer test scripts/dependencies, local setup and testing docs, packaging exclusions for test tooling.
-Out of scope: C1-C38 code fixes, GitHub workflow changes, version bumps, merges to `master`.
+In scope: review and manual verification of the fix branch, then the next backlog item the owner chooses.
+Out of scope: merges to `master`, version bumps, tags/releases, and unrequested follow-up fixes.
 
 ## Acceptance criteria
 - [x] `.wp-env.json`, `package.json`, `composer.json`, and `phpunit.xml.dist` parse
 - [x] `composer test:unit` passes where PHP/Composer are available
 - [x] `composer lint:syntax` passes
 - [x] `composer lint:phpcs:changed` passes or reports only pre-existing issues outside changed lines
-- [ ] `npm run test:smoke` passes where Docker is available; if Docker is unavailable, the limitation is stated in the handoff
-- [ ] Owner reviews the branch diff
+- [x] WordPress runtime tests run in GitHub Actions with wp-env (WordPress 7.1.5, PHP 8.3, Elementor 4.4.2, Contact Form 7 6.2.6)
+- [ ] Owner reviews the branch diff and completes manual checks
 
 ## Manual test steps
-Run `npm install`, `composer install`, `npm run env:start`, `composer test:unit`, `npm run test:smoke`, and `npm run env:stop`. The smoke test activates Elemailer Lite, Elementor, and Contact Form 7 in wp-env, renders a minimal Elemailer template, expands the Elemailer shortcode, captures `wp_mail()` instead of sending it, and fails on assertion failures.
+Compare the branch test site (`https://localdev.elemailer.com/`) with the original-code site (`https://localdev.elemailer.com/original/`): template modal Add/Edit, 3-template limit, Elementor editor widgets, template library first load/import, post-widget dropdowns, CF7 email output, notices, save-template Pro restriction, and logged-out REST access returning 401/403.
 
 ## Status / handoff
-Done: implementation and local verification (config parsing, unit tests, syntax lint, PHPCS changed files). The smoke test also passes on a local non-Docker WordPress test site (WordPress 7.1.5, SQLite, Elemailer Lite 2.8, Elementor 4.4.2, Contact Form 7 6.2.6), and its fixture now runs as an administrator and writes `_elementor_version` meta like an editor-built document.
-Remaining: Docker-backed wp-env smoke test run (WordPress 7.1.5) and owner review.
-Blockers: Docker may not be available in every agent environment; unit tests and config checks still run without Docker.
-Next step: owner review of the C1-C8 security branch; the C1 removal branch removes the unused library delete handler and JS caller instead of keeping the hardened handler. C11 library-list caching was added on the same fix branch on 2026-11-28. An automated email test (`npm run test:email`, real CF7 submission + Playwright screenshot/baseline compare) was added on 2026-11-28 and passes on the local non-Docker test site; the baseline PNG (`tests/email/baseline.png`) is a binary file that must be uploaded to the branch manually. The Lite save-template restriction was updated for Elementor's current editor UI on 2026-11-29: it now intercepts the `library/save-template` view in the template-library modal (with a DOM fallback and form-submit backstop), and the obsolete `editor_v2` experiment filter was removed.
+Done: C1-C8 and C14 security fixes with integration tests; C11 library-list transient cache/retry; bundled branding logo; automated email test (`npm run test:email`, real CF7 submission + Playwright screenshot/baseline compare, baseline committed); GitHub Actions `tests` job with wp-env retry, Playwright/wp-env caching, concurrency cancellation, and email artifacts; save-template restriction updated for Elementor's current editor UI (`library/save-template` modal view, DOM fallback, form-submit backstop; obsolete `editor_v2` filter removed). wp-env pins WordPress 7.1.5 because CF7 6.2.6 requires WordPress 7.1+, and `WP_DEBUG_DISPLAY` is off so PHP deprecations log instead of corrupting REST JSON.
+Remaining: owner review/manual checks of `fix/c1-c8-security-tests-1-4`; confirm the latest GitHub Actions run is green. Open backlog items remain C9, C10, C12, C13, C15-C27, C29-C31, C33-C38 (C25 is the vendored CSS-inliner deprecation seen in CI logs).
+Blockers: none for review. Docker is unavailable in the Muse VM, so Docker-backed verification happens in GitHub Actions or on a Docker-capable machine.
+Next step: owner review of the branch diff and manual checks above; then choose the next backlog item or test group.
