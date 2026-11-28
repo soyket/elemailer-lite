@@ -128,7 +128,13 @@
         _restrictSaveTemplateView: function (view) {
             var $view = view && view.$el ? view.$el : $("#elementor-template-library-save-template");
 
-            if (!$view.length || $view.find(".elemailer-save-template-restricted").length) {
+            if (!$view.length) {
+                return;
+            }
+
+            $view.find(".elementor-template-library-blank-footer").hide();
+
+            if ($view.find(".elemailer-save-template-restricted").length) {
                 return;
             }
 
