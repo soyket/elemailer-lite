@@ -37,7 +37,16 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Start wp-env
-        run: npm run env:start
+        run: |
+          for attempt in 1 2 3; do
+            if npm run env:start; then
+              exit 0
+            fi
+            echo "wp-env start failed (attempt $attempt of 3); retrying after cleanup."
+            npm run env:stop || true
+            sleep 20
+          done
+          exit 1
       - name: Smoke test
         run: npm run test:smoke
       - name: Integration tests
