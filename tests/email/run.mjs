@@ -65,7 +65,19 @@ const res = await fetch(`${baseUrl}/wp-json/contact-form-7/v1/contact-forms/${fi
   method: 'POST',
   body: form,
 });
-const feedback = await res.json();
+const feedbackText = await res.text();
+let feedback;
+try {
+  feedback = JSON.parse(feedbackText);
+} catch (error) {
+  const jsonStart = feedbackText.indexOf('{');
+  const jsonEnd = feedbackText.lastIndexOf('}');
+  if (jsonStart === -1 || jsonEnd === -1 || jsonEnd <= jsonStart) {
+    throw new Error(`CF7 feedback response was not JSON: ${feedbackText.slice(0, 500)}`);
+  }
+  console.warn('Warning: CF7 feedback response contained non-JSON output before the JSON body.');
+  feedback = JSON.parse(feedbackText.slice(jsonStart, jsonEnd + 1));
+}
 check('CF7 submission returns mail_sent', feedback.status === 'mail_sent', `(got ${feedback.status})`);
 
 // 3. Captured email assertions.

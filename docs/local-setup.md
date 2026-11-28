@@ -9,7 +9,7 @@ Prerequisites:
 - Docker
 - PHP and Composer for unit tests and PHPCS
 
-The environment pins WordPress 7.1.5, PHP 8.3, Elementor 4.4.2, and Contact Form 7 6.2.6. `WP_DEBUG`, `WP_DEBUG_LOG`, and `SCRIPT_DEBUG` are enabled. WordPress 7.1.5 is required because Contact Form 7 6.2.6 requires WordPress 7.1 or newer.
+The environment pins WordPress 7.1.5, PHP 8.3, Elementor 4.4.2, and Contact Form 7 6.2.6. `WP_DEBUG`, `WP_DEBUG_LOG`, and `SCRIPT_DEBUG` are enabled; `WP_DEBUG_DISPLAY` is disabled so PHP notices/deprecations are logged instead of corrupting REST JSON responses during tests. WordPress 7.1.5 is required because Contact Form 7 6.2.6 requires WordPress 7.1 or newer.
 
 Commands:
 
