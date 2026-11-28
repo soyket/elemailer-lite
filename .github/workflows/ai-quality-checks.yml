@@ -2,9 +2,17 @@ name: Quality checks
 
 on:
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.agents/**'
   push:
     branches-ignore:
       - master
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.agents/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
