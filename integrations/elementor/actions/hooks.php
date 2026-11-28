@@ -184,11 +184,6 @@ class Hooks
          // patch for fixing fatal error on elementor loop builder as it reqires container. So we are initializing fake loop
          // require_once('container.php');
 
-        add_filter( 'pre_option_elementor_experiment-editor_v2', function() {
-            return 'inactive';
-             } );
-
-  
          // $manager returns an object 
         if ($manager instanceof \Elementor\Core\Experiments\Manager) {
 

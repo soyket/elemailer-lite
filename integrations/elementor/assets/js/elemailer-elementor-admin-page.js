@@ -44,6 +44,36 @@
                 $('body').on("click", "#elementor-panel-footer-sub-menu-item-save-template", ElemailerElementorAdmin._restrictSaveTemplate);
                 $('body').on("click", ".elementor-context-menu-list__group.elementor-context-menu-list__group-save", ElemailerElementorAdmin._restrictSaveTemplate);
 
+                // Elementor's current editor UI no longer renders the old panel
+                // footer save-template menu item. The save-template view is
+                // shown in the template library modal content region via the
+                // `library/save-template` route, so restrict it when shown.
+                if (elementor.templates && elementor.templates.layout && elementor.templates.layout.modalContent) {
+                    elementor.templates.layout.modalContent.on("show", function (view) {
+                        if (view && view.el && "elementor-template-library-save-template" === view.el.id) {
+                            ElemailerElementorAdmin._restrictSaveTemplateView(view);
+                        }
+                    });
+                }
+
+                // Fallback for editor builds where the region show event is
+                // not emitted: watch for the save-template view entering the DOM.
+                if (window.MutationObserver) {
+                    new MutationObserver(function () {
+                        var $saveView = $("#elementor-template-library-save-template");
+
+                        if ($saveView.length && !$saveView.find(".elemailer-save-template-restricted").length) {
+                            ElemailerElementorAdmin._restrictSaveTemplateView();
+                        }
+                    }).observe(document.body, { childList: true, subtree: true });
+                }
+
+                // Backstop: never let the save-template form submit in Lite.
+                $('body').on("submit", "#elementor-template-library-save-template-form", function (e) {
+                    e.preventDefault();
+                    ElemailerElementorAdmin._restrictSaveTemplateView();
+                });
+
                 let add_section_tmpl = $("#tmpl-elementor-add-section");
 
                 if (add_section_tmpl.length > 0) {
@@ -93,6 +123,23 @@
                     });
                 }
             }
+        },
+
+        _restrictSaveTemplateView: function (view) {
+            var $view = view && view.$el ? view.$el : $("#elementor-template-library-save-template");
+
+            if (!$view.length || $view.find(".elemailer-save-template-restricted").length) {
+                return;
+            }
+
+            $view.find("#elementor-template-library-save-template-form").hide();
+            $view.append(
+                '<div class="elemailer-save-template-restricted" style="text-align: center; padding: 40px 20px;">' +
+                '<div style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">' + elemailerElementorData.getProText + '</div>' +
+                '<div>' + elemailerElementorData.license_msg_save + '</div>' +
+                '<a href="https://elemailer.com/" target="_blank"><img src="' + elemailerElementorData.public_asset_dir + '/assets/img/elemailer-banner.png" style="width: 100%; max-width: 500px; display: block; margin: 16px auto 0;"></a>' +
+                '</div>'
+            );
         },
 
         _restrictSaveTemplate: function (e) {
