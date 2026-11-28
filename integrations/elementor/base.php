@@ -83,7 +83,7 @@ class Base
 					<td class="content-block">
 					Email designed with Elementor ❤️ Powered by  <a target="_blank" href="https://elemailer.com?source=inemail">Elemailer</a>                           
 					<a target="_blank" href="https://elemailer.com?source=inemail">
-						<img src="https://elemailer.com/wp-content/uploads/2020/11/logo.png" style=" display: block; width: 120px; margin: auto; padding: 15px 0px 15px 0px; ">
+						<img src="<?php echo esc_url( ELE_MAILER_LITE_PLUGIN_PUBLIC . '/assets/img/elemailer-logo.png' ); ?>" alt="Elemailer" style=" display: block; width: 120px; margin: auto; padding: 15px 0px 15px 0px; ">
 					</a>
 					</td>
 				</tr>

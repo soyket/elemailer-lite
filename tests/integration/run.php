@@ -365,6 +365,7 @@ elemailer_it_check('Lifecycle draft shortcode is unchanged', '[elemailer:id="' .
 $content = \Elemailer_Lite\Helpers\Util::get_template_content($render_id);
 $email_html = \Elemailer_Lite\Helpers\Util::get_email_html_template($render_id, $content);
 elemailer_it_check('Lifecycle branding is present by default', strpos($email_html, 'Powered by') !== false);
+elemailer_it_check('Lifecycle branding logo uses bundled plugin asset', strpos($email_html, 'elemailer-logo.png') !== false && strpos($email_html, 'elemailer.com/wp-content/uploads') === false);
 update_option('elemailer_hide_mail_branding', 'yes');
 $email_html = \Elemailer_Lite\Helpers\Util::get_email_html_template($render_id, $content);
 elemailer_it_check('Lifecycle hide-branding setting removes footer', strpos($email_html, 'Powered by') === false);
