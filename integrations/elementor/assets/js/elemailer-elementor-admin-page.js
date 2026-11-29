@@ -640,6 +640,8 @@
         },
 
         _enableImport: function () {
+            // Import debug logging is intentionally commented out for now.
+            // Keep the commented calls below for future troubleshooting.
             // console.groupEnd();
 
             if ('pages' == ElemailerElementorAdmin.type) {
@@ -681,6 +683,7 @@
         },
 
         _insertDemo: function (data) {
+            // Debug logging in this import path is intentionally commented out for now.
             if (undefined !== data && undefined !== data['_elementor_data']) {
                 let templateModel = new Backbone.Model({
                     getTitle() {

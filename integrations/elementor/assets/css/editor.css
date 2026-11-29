@@ -121,7 +121,11 @@ visibility: visible;
 font-size: 10px;
 }
 
-/* Hide Elementor promotions/editor chrome that cannot be disabled through settings or the app-bar registry. */
+/*
+ * Hide Elementor promotions/editor chrome that cannot be disabled through
+ * settings or the app-bar registry. Design System and Angie actions are
+ * disabled in editor-chrome.js; What's New stays here until its action ID is known.
+ */
 #elementor-navigator__footer__promotion,
 #elementor-panel-get-pro-elements-sticky,
 #elementor-editor-wrapper-v2 [aria-label="What's New"],

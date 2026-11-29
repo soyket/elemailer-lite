@@ -312,6 +312,8 @@ class Base
 
             wp_enqueue_script('elemailer-elementor-editor', ELE_MAILER_LITE_PLUGIN_URL . 'integrations/elementor/assets/js/editor.js', array('jquery'), ELE_MAILER_LITE_VERSION, true);
 
+            // Depend on Elementor's V2 app-bar packages when available so
+            // editor-chrome.js can overwrite their registered actions.
             $chrome_dependencies = array();
             foreach (array('elementor-v2-editor-app-bar', 'elementor-v2-editor-design-system') as $chrome_dependency) {
                 if (wp_script_is($chrome_dependency, 'registered')) {
