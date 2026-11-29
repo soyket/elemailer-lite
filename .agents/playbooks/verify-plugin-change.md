@@ -12,9 +12,10 @@ Use this as the default playbook when no narrower playbook matches.
 
 ## Verification
 
-- Run `composer lint:syntax` and `composer test:unit` where PHP/Composer are available.
-- Run `npm run test:smoke`, `npm run test:integration`, and `npm run test:email` when the change touches WordPress runtime behavior and Docker is available, or rely on GitHub Actions for the same sequence. When the change touches Elementor Pro Forms or email output and Elementor Pro is active on the test site, also run `npm run test:email:pro`; public CI does not run it because Pro is licensed.
-- Run `composer lint:phpcs:changed` and fix new issues in changed lines.
+- Use tiered checks: run the smallest relevant local check first, and let GitHub Actions cover full syntax/PHPCS/CF7 sequences when it will run anyway.
+- For changed PHP files, run `php -l` locally. Run `composer lint:syntax` and `composer test:unit` only when Composer is available and the change touches PHP logic or unit-covered code; otherwise state the skipped check in the handoff.
+- Run `npm run test:smoke`, `npm run test:integration`, and `npm run test:email` when the change touches WordPress runtime behavior and Docker is available, or rely on GitHub Actions for the same sequence. Locally, run only the smallest relevant runtime test when CI will cover the full sequence. When the change touches Elementor Pro Forms or email output and Elementor Pro is active on the test site, also run `npm run test:email:pro`; public CI does not run it because Pro is licensed.
+- Run `composer lint:phpcs:changed` when Composer is available and PHP files changed; otherwise rely on PR CI PHPCS and fix new issues in changed lines.
 - Manually test in WordPress with Elementor active and `WP_DEBUG` on when the change affects admin, editor, template, or email behavior. Check for new `debug.log` notices.
 
 ## Handoff

@@ -2,10 +2,11 @@
 
 Automated tests live in `tests/`: PHPUnit unit tests for logic that can run without a WordPress request, and a wp-env smoke test for WordPress runtime behavior.
 
-- Run `composer lint:syntax` before every commit.
-- Run `composer test:unit` before every commit.
+- Use tiered checks to save agent tokens: run the smallest relevant check first, and let CI cover full syntax/PHPCS/CF7 sequences when it will run anyway.
+- For changed PHP files, run `php -l` on those files locally. Run `composer lint:syntax` only when Composer is available or when a full local syntax pass is needed.
+- Run `composer test:unit` when PHP logic or unit-covered code changes and Composer is available; for docs-only or test-wording changes, state that unit tests were not relevant instead of running them.
 - For WordPress runtime behavior, run `npm run env:start`, `npm run test:smoke`, `npm run test:integration`, `npm run test:email`, and `npm run env:stop` when Docker is available. If Docker is not available, state that in the pull request and use the manual smoke test below. `test:email` submits a real CF7 form, asserts the captured email HTML, and screenshots it with Playwright (baseline: `tests/email/baseline.png`; refresh with `npm run test:email -- --update-baseline`). When Elementor Pro is installed and active on the test site, also run `npm run test:email:pro` for Pro Forms or email-output changes; it submits real Pro Forms through `elementor_pro_forms_send_form`, asserts Email/Email 2/BCC/fallback captures, and screenshots the main email (baseline: `tests/email/baseline-pro.png`; refresh with `npm run test:email:pro -- --update-baseline`). Public CI does not run the Pro test because Elementor Pro is licensed and is not committed to the repo.
-- Run `composer lint:phpcs:changed` before committing and fix issues on lines you changed. Use the full `composer lint:phpcs` only when you need a whole-repo report; its output is large. Do not reformat unrelated code.
+- Run `composer lint:phpcs:changed` when Composer is available and PHP files changed; otherwise rely on PR CI PHPCS and state that local PHPCS was skipped. Use the full `composer lint:phpcs` only when you need a whole-repo report; its output is large. Do not reformat unrelated code.
 - Manual smoke test for any change (WP_DEBUG and WP_DEBUG_LOG on, Elementor active):
   1. Elemailer > Form Templates: create a template through the modal (the modal has a single Template Name field), edit it in Elementor, confirm only Elemailer widgets appear.
   2. Reopen the template from the list (Edit link) and confirm the modal loads its name.

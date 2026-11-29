@@ -38,17 +38,18 @@ Then read only what the task needs:
 - No unrelated refactors. Keep diffs small.
 
 ## Commands
-- Syntax lint: `composer install` then `composer lint:syntax`
-- Unit tests: `composer test:unit`
+- Syntax lint: run `php -l` on changed PHP files locally; full `composer lint:syntax` runs in CI or when Composer is available
+- Unit tests: `composer test:unit` when PHP logic or unit-covered code changes and Composer is available; otherwise state it was skipped
 - WordPress runtime tests: `npm install`, `npm run env:start`, `npm run test:smoke`, `npm run test:integration`, `npm run test:email`, `npm run env:stop` (needs Docker; GitHub Actions runs the same sequence). Elementor Pro Forms email test: `npm run test:email:pro` on a test site with Elementor Pro active; public CI does not run it because Pro is licensed.
-- Coding standards on changed files (advisory, legacy code has violations): `composer lint:phpcs:changed` (full run: `composer lint:phpcs`)
+- Coding standards on changed files (advisory, legacy code has violations): `composer lint:phpcs:changed` when Composer is available; PR CI also runs PHPCS on changed PHP files
 - Translations: `npm run i18n` (needs WP-CLI)
 
 ## Definition of done
-- `composer lint:syntax` passes
-- `composer test:unit` passes
-- `npm run test:smoke`, `npm run test:integration`, and `npm run test:email` pass when the change touches WordPress runtime behavior and Docker is available (or in GitHub Actions)
-- No new PHPCS errors in lines you changed (`composer lint:phpcs:changed`)
+- Relevant checks pass for the change type; do not run full Composer/PHPCS/unit checks for docs-only or test-only wording changes
+- Changed PHP files pass `php -l` locally, and full syntax/PHPCS checks pass in CI or when Composer is available
+- `composer test:unit` passes when PHP logic or unit-covered code changes and Composer is available; otherwise the handoff states it was skipped
+- `npm run test:smoke`, `npm run test:integration`, and `npm run test:email` pass when the change touches WordPress runtime behavior and Docker is available (or in GitHub Actions); run only the smallest relevant runtime test locally when CI will cover the full sequence
+- No new PHPCS errors in lines you changed (`composer lint:phpcs:changed` or PR CI)
 - Manually tested in WordPress with Elementor active and WP_DEBUG on, no new notices in debug.log (see docs/local-setup.md)
 - Docs updated if behavior changed
 - Relevant playbook updated in the same branch when the change alters workflow, test commands, security checks, editor behavior, email verification, or release steps; if no playbook applies, the handoff says so
