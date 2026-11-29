@@ -133,6 +133,7 @@
             }
 
             $view.find(".elementor-template-library-blank-footer").hide();
+            $("#elementor-template-library-header-actions").hide();
 
             if ($view.find(".elemailer-save-template-restricted").length) {
                 return;
