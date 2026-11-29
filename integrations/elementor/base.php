@@ -311,6 +311,15 @@ class Base
         if ((in_array($post_type, ['em-form-template', 'em-emails-template']))) :
 
             wp_enqueue_script('elemailer-elementor-editor', ELE_MAILER_LITE_PLUGIN_URL . 'integrations/elementor/assets/js/editor.js', array('jquery'), ELE_MAILER_LITE_VERSION, true);
+
+            $chrome_dependencies = array();
+            foreach (array('elementor-v2-editor-app-bar', 'elementor-v2-editor-design-system') as $chrome_dependency) {
+                if (wp_script_is($chrome_dependency, 'registered')) {
+                    $chrome_dependencies[] = $chrome_dependency;
+                }
+            }
+
+            wp_enqueue_script('elemailer-elementor-editor-chrome', ELE_MAILER_LITE_PLUGIN_URL . 'integrations/elementor/assets/js/editor-chrome.js', $chrome_dependencies, ELE_MAILER_LITE_VERSION, true);
             wp_localize_script(
                 'elemailer-elementor-editor',
                 'elemailer_lite',
