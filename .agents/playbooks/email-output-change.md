@@ -1,6 +1,6 @@
 # Change email output
 
-Use this for widgets, template rendering, CSS inlining, shortcode replacement, Contact Form 7 integration, or email HTML changes.
+Use this for widgets, template rendering, CSS inlining, shortcode replacement, Contact Form 7 integration, Elementor Pro Forms email actions, or email HTML changes.
 
 ## Workflow
 
@@ -11,7 +11,8 @@ Use this for widgets, template rendering, CSS inlining, shortcode replacement, C
 
 ## Verification
 
-- Use a real Contact Form 7 submission path for email behavior, not only a render bypass.
+- Use a real Contact Form 7 submission path for CF7 email behavior, not only a render bypass (`npm run test:email`).
+- When Elementor Pro is active on the test site, run `npm run test:email:pro` for Pro Forms email behavior; it submits through the real `elementor_pro_forms_send_form` AJAX endpoint and checks Email, Email 2, BCC, switcher-off fallback, and missing-template fallback captures. If Pro is unavailable, state that the Pro test was not run instead of treating CF7 coverage as Pro coverage.
 - Check submitted values are substituted, escaped correctly, and no placeholders remain in the captured email.
 - Inspect the captured email HTML and screenshot/baseline when visual output changes.
 - Test the 3-template limit when template creation, publishing, import, or lifecycle behavior changes.

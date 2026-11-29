@@ -13,7 +13,7 @@ Use this as the default playbook when no narrower playbook matches.
 ## Verification
 
 - Run `composer lint:syntax` and `composer test:unit` where PHP/Composer are available.
-- Run `npm run test:smoke`, `npm run test:integration`, and `npm run test:email` when the change touches WordPress runtime behavior and Docker is available, or rely on GitHub Actions for the same sequence.
+- Run `npm run test:smoke`, `npm run test:integration`, and `npm run test:email` when the change touches WordPress runtime behavior and Docker is available, or rely on GitHub Actions for the same sequence. When the change touches Elementor Pro Forms or email output and Elementor Pro is active on the test site, also run `npm run test:email:pro`; public CI does not run it because Pro is licensed.
 - Run `composer lint:phpcs:changed` and fix new issues in changed lines.
 - Manually test in WordPress with Elementor active and `WP_DEBUG` on when the change affects admin, editor, template, or email behavior. Check for new `debug.log` notices.
 

@@ -40,7 +40,7 @@ Then read only what the task needs:
 ## Commands
 - Syntax lint: `composer install` then `composer lint:syntax`
 - Unit tests: `composer test:unit`
-- WordPress runtime tests: `npm install`, `npm run env:start`, `npm run test:smoke`, `npm run test:integration`, `npm run test:email`, `npm run env:stop` (needs Docker; GitHub Actions runs the same sequence)
+- WordPress runtime tests: `npm install`, `npm run env:start`, `npm run test:smoke`, `npm run test:integration`, `npm run test:email`, `npm run env:stop` (needs Docker; GitHub Actions runs the same sequence). Elementor Pro Forms email test: `npm run test:email:pro` on a test site with Elementor Pro active; public CI does not run it because Pro is licensed.
 - Coding standards on changed files (advisory, legacy code has violations): `composer lint:phpcs:changed` (full run: `composer lint:phpcs`)
 - Translations: `npm run i18n` (needs WP-CLI)
 
