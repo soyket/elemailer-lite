@@ -345,6 +345,41 @@ $document_template_config = $elementor_hooks->register_document_config($document
 elemailer_it_check('Document config still customizes Elemailer templates', 'Email Settings' === ($document_template_config['settings']['panelPage']['title'] ?? '') && !empty($document_template_config['urls']['exit_to_dashboard']));
 wp_delete_post($document_template_id, true);
 
+$document_page_id = wp_insert_post(array(
+	'post_type' => 'page',
+	'post_status' => 'publish',
+	'post_title' => 'Document Config Page',
+	'post_author' => $admin_id,
+));
+update_post_meta($document_page_id, '_elementor_edit_mode', 'builder');
+update_post_meta($document_page_id, '_elementor_data', wp_slash(wp_json_encode(array())));
+$document_errors = array();
+set_error_handler(function ($severity, $message, $file, $line) use (&$document_errors) {
+	$document_errors[] = $message . ' in ' . $file . ':' . $line;
+	return true;
+});
+$typed_document_filter = function (array $config) {
+	$config['elemailer_test_typed_filter'] = true;
+	return $config;
+};
+add_filter('elementor/document/config', $typed_document_filter, 11, 1);
+$document_filter_exception = null;
+$filtered_document_config = null;
+try {
+	$filtered_document_config = apply_filters('elementor/document/config', $document_config, $document_page_id);
+} catch (Throwable $e) {
+	$document_filter_exception = $e;
+}
+remove_filter('elementor/document/config', $typed_document_filter, 11);
+restore_error_handler();
+$elemailer_document_errors = array_filter($document_errors, function ($error) {
+	return false !== strpos($error, '/elemailer-lite/') || false !== strpos($error, 'Elemailer');
+});
+elemailer_it_check('Document config full filter returns array for normal pages', is_array($filtered_document_config) && !empty($filtered_document_config['elemailer_test_typed_filter']));
+elemailer_it_check('Document config full filter does not throw for normal pages', null === $document_filter_exception);
+elemailer_it_check('Document config full filter emits no Elemailer PHP errors', empty($elemailer_document_errors));
+wp_delete_post($document_page_id, true);
+
 // Lifecycle: create limit, update, invalid/draft shortcode handling, branding.
 foreach (get_posts(['post_type' => 'em-form-template', 'post_status' => 'any', 'numberposts' => -1]) as $old) {
 	wp_delete_post($old->ID, true);
