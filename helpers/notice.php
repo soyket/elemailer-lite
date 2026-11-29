@@ -30,6 +30,10 @@ class Notice
     /**
      * Dismiss Notice.
      *
+     * The nonce proves the request came from the notice UI. The allowlist
+     * below prevents arbitrary user-meta or transient writes, and transient
+     * dismissal time is capped before storage.
+     *
      * @return void
      * @since 1.0.0
      */
@@ -41,6 +45,7 @@ class Notice
         $time = (isset($_POST['time'])) ? absint($_POST['time']) : 0;
         $meta = (isset($_POST['meta'])) ? sanitize_text_field($_POST['meta']) : '';
 
+        // Only Elemailer notice IDs and known storage types may be dismissed.
         if (0 !== strpos($id, 'elemailer-sites-notice-id-') || !in_array($meta, ['user', 'transient'], true)) {
             wp_send_json_error();
         }

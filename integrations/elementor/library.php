@@ -128,6 +128,10 @@ class Library{
     /**
      * Get default page builder list
      *
+     * Fresh cache is used for 12 hours. The transient is kept for 7 days so
+     * a temporary remote failure can fall back to the last known list instead
+     * of showing an empty library. The sync action passes $force_refresh.
+     *
      * @since 1.0.5
      *
      * @return array $templates
@@ -166,6 +170,15 @@ class Library{
         return $cached_templates;
     }
 
+    /**
+     * Fetch the fixed Elemailer library list.
+     *
+     * This URL is fixed by Elemailer, not user-supplied. User-supplied
+     * template URLs must go through remote_get_library_url() instead.
+     * Response items are shape-checked before use; malformed items are skipped.
+     *
+     * @return array
+     */
     private function fetch_default_page_builder_templates() {
         $api_url = 'https://lib.elemailer.com/wp-json/wp/v2/elemailerlib/';
 
@@ -332,15 +345,28 @@ class Library{
     }
 
     /**
-     * Elementor My Delete Templates Request
+     * Check whether a post is an Elemailer library template.
      *
-     * @since 1.0.5
+     * Both the Elementor library post type and the elemailer_library template
+     * type are required, so arbitrary posts cannot be read or imported as
+     * Elemailer templates.
+     *
+     * @param int $post_id Post ID.
+     * @return bool
      */
     private function is_elemailer_library_template( $post_id ) {
         return 'elementor_library' === get_post_type( $post_id )
             && 'elemailer_library' === get_post_meta( $post_id, '_elementor_template_type', true );
     }
 
+    /**
+     * Check whether a user-supplied library URL is allowed.
+     *
+     * User-supplied URLs must stay on Elemailer's HTTPS library host.
+     *
+     * @param string $url URL to check.
+     * @return bool
+     */
     private function is_allowed_library_url( $url ) {
         $parts = wp_parse_url( $url );
 
@@ -349,6 +375,16 @@ class Library{
             && 'lib.elemailer.com' === $parts['host'];
     }
 
+    /**
+     * Fetch a user-supplied library URL after the allowlist check.
+     *
+     * wp_safe_remote_get() is used here to reduce SSRF risk. The fixed
+     * library-list URL is handled separately in
+     * fetch_default_page_builder_templates().
+     *
+     * @param string $url URL to fetch.
+     * @return array|\WP_Error
+     */
     private function remote_get_library_url( $url ) {
         if ( ! $this->is_allowed_library_url( $url ) ) {
             return new \WP_Error( 'elemailer_invalid_library_url', __( 'Invalid library URL.', 'elemailer-lite' ) );
@@ -367,6 +403,16 @@ class Library{
         return $response;
     }
 
+    /**
+     * Check whether imported Elementor data may be written to a post.
+     *
+     * The target must be an Elemailer template post type, and the current
+     * user must be able to edit that specific post. edit_posts alone is not
+     * enough for a write to an arbitrary post ID.
+     *
+     * @param int $post_id Target post ID.
+     * @return bool
+     */
     private function can_import_into_post( $post_id ) {
         return in_array( get_post_type( $post_id ), array( 'em-form-template', 'em-emails-template' ), true )
             && current_user_can( 'edit_post', $post_id );

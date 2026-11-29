@@ -2,7 +2,10 @@
 
 /**
  * gloabl function declaration file
- * 
+ *
+ * These AJAX handlers serve Elementor editor dropdowns for logged-in
+ * editors. They intentionally have no wp_ajax_nopriv_ registrations: the
+ * nonce checks request intent, and edit_posts authorizes the data access.
  */
 
 //ajax action to get taxonomies by post type
