@@ -120,3 +120,14 @@ content: 'Custom CSS, Custom HTML, Email tests, Body background controls, WooCom
 visibility: visible;
 font-size: 10px;
 }
+
+/* Reduce Elementor Pro/editor chrome that does not apply to email templates. */
+#elementor-navigator__footer__promotion,
+#elementor-panel-get-pro-elements-sticky,
+#elementor-editor-wrapper-v2 [aria-label="Design System"],
+#elementor-editor-wrapper-v2 [aria-label="Angie"],
+#elementor-editor-wrapper-v2 [aria-label="What's New"],
+#elementor-editor-wrapper-v2 [aria-label="What’s New"],
+#elementor-editor-wrapper-v2 [data-testid="e-angie-guide-card"]{
+display: none!important;
+}

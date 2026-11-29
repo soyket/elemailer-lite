@@ -191,7 +191,7 @@
         },
 
         _close: function (e) {
-            console.groupEnd('Process Done.');
+            // console.groupEnd('Process Done.');
             $(document).trigger('elemailer-lite__elementor-close-before');
             setTimeout(function () {
                 $elementorscope.fadeOut();
@@ -559,7 +559,7 @@
 
             $elementorscope.find('.elemailer-lite-step-1-wrap').hide();
 
-            console.log( template_object );
+            // console.log( template_object );
 
             preview_action_html = import_template_header(template_object);
             $elementorscope.find('.elementor-templates-modal__header__items-area').append(preview_action_html);
@@ -640,7 +640,7 @@
         },
 
         _enableImport: function () {
-            console.groupEnd();
+            // console.groupEnd();
 
             if ('pages' == ElemailerElementorAdmin.type) {
 
@@ -653,19 +653,19 @@
                         _ajax_nonce: elemailerElementorData._ajax_nonce,
                     },
                     beforeSend: function () {
-                        console.groupCollapsed('Get Template Details.');
+                        // console.groupCollapsed('Get Template Details.');
                     },
                 })
                     .fail(function (jqXHR) {
-                        console.log(jqXHR);
-                        console.groupEnd();
+                        // console.log(jqXHR);
+                        // console.groupEnd();
                     })
                     .done(function (response) {
-                        console.log( response );
-                        console.groupEnd();
+                        // console.log( response );
+                        // console.groupEnd();
 
                         if( response.success ) {
-                            console.log( 'get Data' );
+                            // console.log( 'get Data' );
                             ElemailerElementorAdmin.insertData = response.data;
                             if ('insert' == ElemailerElementorAdmin.action) {
                                 ElemailerElementorAdmin._insertDemo(response.data);
@@ -673,7 +673,7 @@
                                 ElemailerElementorAdmin._createTemplate(response.data);
                             }
                         } else {
-                            console.log( 'not get Data' );
+                            // console.log( 'not get Data' );
                         }
                     });
 
@@ -702,12 +702,12 @@
                         _ajax_nonce: elemailerElementorData._ajax_nonce,
                     },
                     beforeSend: function () {
-                        console.groupCollapsed('Inserting Demo.');
+                        // console.groupCollapsed('Inserting Demo.');
                     },
                 })
                     .fail(function (jqXHR) {
-                        console.log(jqXHR);
-                        console.groupEnd();
+                        // console.log(jqXHR);
+                        // console.groupEnd();
                     })
                     .done(function (response) {
 
@@ -721,8 +721,8 @@
                             return item;
                         });
 
-                        console.log(page_content);
-                        console.groupEnd();
+                        // console.log(page_content);
+                        // console.groupEnd();
                         if (undefined !== page_content && '' !== page_content) {
                             if (undefined != $e && 'undefined' != typeof $e.internal) {
                                 elementor.channels.data.trigger('document/import', templateModel);

@@ -43,6 +43,8 @@ class Hooks
         
         add_filter( 'elementor/admin/localize_settings', [$this, 'remove_all_experiment_requirement'],1);
 
+        add_filter( 'elementor/editor/localize_settings', [$this, 'remove_editor_promotions'], 999);
+
     }
 
     /**
@@ -220,6 +222,24 @@ class Hooks
          
           }
           return $settings; // return original value
+    }
+
+    public function remove_editor_promotions( $settings ) {
+        if ( ! is_array( $settings ) ) {
+            return $settings;
+        }
+
+        $post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only editor context check.
+
+        if ( $post_id && in_array( get_post_type( $post_id ), ['em-form-template', 'em-emails-template'], true ) ) {
+            unset( $settings['editingPanelStickyPromotion'] );
+
+            if ( isset( $settings['angie'] ) && is_array( $settings['angie'] ) ) {
+                $settings['angie']['autoShow'] = false;
+            }
+        }
+
+        return $settings;
     }
 
     // passed array, id of the page
