@@ -8,6 +8,7 @@ Then read only what the task needs:
 - The relevant item in docs/core-changes-needed.md (ids C1, C2, ...), not the whole file.
 - The relevant section of docs/architecture.md (how the code is wired, with file paths).
 - The relevant rule file in .agents/rules/ (architecture, testing, or wordpress-security).
+- The matching playbook in .agents/playbooks/ only: `verify-plugin-change.md` by default, `editor-ui-change.md` for Elementor editor UI, `email-output-change.md` for email output, `security-fix.md` for security work, or `release-bump.md` for owner-requested version bumps.
 - docs/known-issues.md only for the area you are changing (verified problems, do not repeat them in new code).
 
 ## Token budget
@@ -50,10 +51,11 @@ Then read only what the task needs:
 - No new PHPCS errors in lines you changed (`composer lint:phpcs:changed`)
 - Manually tested in WordPress with Elementor active and WP_DEBUG on, no new notices in debug.log (see docs/local-setup.md)
 - Docs updated if behavior changed
+- Relevant playbook updated in the same branch when the change alters workflow, test commands, security checks, editor behavior, email verification, or release steps; if no playbook applies, the handoff says so
 - docs/tasks/current-task.md updated
 
 ## Version bump (manual, 4 places)
 The version appears in `elemailer-lite.php` header, `ELE_MAILER_LITE_VERSION` in `plugin.php`, `Stable tag` plus changelog in `readme.txt`. `package.json` is stale (1.1.0). Only bump versions when the owner asks.
 
 ## Handoff protocol (model or account switch)
-Before stopping: commit and push your branch, then update docs/tasks/current-task.md with done, remaining, blockers, and the exact next command. The next agent must resume from the repository, not from chat history.
+Before stopping: commit and push your branch, then update docs/tasks/current-task.md with done, remaining, blockers, the exact next command, and whether a playbook was updated or not applicable. The next agent must resume from the repository, not from chat history.

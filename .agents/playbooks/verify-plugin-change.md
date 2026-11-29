@@ -1,0 +1,24 @@
+# Verify a plugin change
+
+Use this as the default playbook when no narrower playbook matches.
+
+## Workflow
+
+1. Read `AGENTS.md` and `docs/tasks/current-task.md`.
+2. Read only the relevant C-item, architecture section, rule file, known-issue area, and narrower playbook for the change.
+3. Search for the function, hook, string, or file path before reading code. Read the matching range, not whole large files.
+4. Keep the diff small and scoped to the requested change. Do not read or edit vendor/library folders unless the task is specifically about them.
+5. Add concise comments only where the reason, constraint, or Elementor/WordPress internal behavior would otherwise need to be re-derived.
+
+## Verification
+
+- Run `composer lint:syntax` and `composer test:unit` where PHP/Composer are available.
+- Run `npm run test:smoke`, `npm run test:integration`, and `npm run test:email` when the change touches WordPress runtime behavior and Docker is available, or rely on GitHub Actions for the same sequence.
+- Run `composer lint:phpcs:changed` and fix new issues in changed lines.
+- Manually test in WordPress with Elementor active and `WP_DEBUG` on when the change affects admin, editor, template, or email behavior. Check for new `debug.log` notices.
+
+## Handoff
+
+- Update docs when behavior, commands, or verification steps change.
+- Update `docs/tasks/current-task.md` with done, remaining, blockers, exact next step, and whether a playbook was updated or not applicable.
+- If this change alters the workflow, test commands, or verification path, update the matching playbook in the same branch.
