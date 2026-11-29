@@ -226,7 +226,7 @@ class Hooks
     public function register_document_config($obj, $id){
 
         if(!in_array( get_post_type($id), ['em-form-template', 'em-emails-template'] ) ){
-            return;
+            return $obj;
         } 
 
         $obj['settings']['panelPage']['title'] = __('Email Settings','elemailer');

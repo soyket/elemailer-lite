@@ -12,7 +12,7 @@ Found by reading the source on 2026-11-11. Fixed items are removed from this lis
 - `Plugin::init()` calls `Util::minify_css()` on every request, writing `app/form-template/view/default-elementor-style.php` each time. This breaks on read-only file systems, costs I/O on every page load, and dirties a Git-tracked file during local development. (C10)
 - Effective PHP minimum is 7.2.5: `helpers/vendor/composer/platform_check.php` stops PHP below 7.2.5 with a fatal error, while `readme.txt` says `Requires PHP: 7.2`. (C20)
 - `Elementor\Base` notices say Elementor 3.4 is needed but the check is `ELEMENTOR_VERSION >= 3.0.11`. The plugin header says 'Elementor tested up to: 3.4'. (C21)
-- Some strings use the text domain `elemailer` instead of `elemailer-lite` (`Actions\Hooks::register_document_config()` and the Terms description in the Latest Posts widget). `register_document_config()` also returns nothing for other post types. (C18)
+- Some strings use the text domain `elemailer` instead of `elemailer-lite` (`Actions\Hooks::register_document_config()` and the Terms description in the Latest Posts widget). (C18)
 - `Plugin::load_js_css_admin()`, `Plugin::show_free_version_limitation()` and `Base::modal_view()` use `get_current_screen()` without checking it is set. (C13)
 - Latest Posts widget: when the term 'current' is chosen and the current post has no terms in that taxonomy, `get_the_terms()` returns false and the code loops over it without checking, which raises a PHP warning. (C12)
 - The create/edit modal contains only the template name field, so subject, emailTo, emailFrom and emailReplyTo are in the allowed settings list but never sent by the UI. (C23)

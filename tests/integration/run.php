@@ -332,6 +332,19 @@ elemailer_it_check('C8 sanitize strips tags from title', 'Hi' === ($sanitized['t
 elemailer_it_check('C8 sanitize strips script tags from email fields', strpos($sanitized['emailTo'] ?? '', '<script') === false);
 elemailer_it_check('C8 sanitize drops unknown fields', !isset($sanitized['unknown']));
 
+$document_config = array('settings' => array('panelPage' => array('title' => 'Page Settings')));
+$elementor_hooks = \Elemailer_Lite\Integrations\Elementor\Actions\Hooks::instance();
+elemailer_it_check('Document config returns incoming array for normal posts', $document_config === $elementor_hooks->register_document_config($document_config, $normal_post_id));
+$document_template_id = wp_insert_post(array(
+	'post_type' => 'em-form-template',
+	'post_status' => 'draft',
+	'post_title' => 'Document Config Template',
+	'post_author' => $admin_id,
+));
+$document_template_config = $elementor_hooks->register_document_config($document_config, $document_template_id);
+elemailer_it_check('Document config still customizes Elemailer templates', 'Email Settings' === ($document_template_config['settings']['panelPage']['title'] ?? '') && !empty($document_template_config['urls']['exit_to_dashboard']));
+wp_delete_post($document_template_id, true);
+
 // Lifecycle: create limit, update, invalid/draft shortcode handling, branding.
 foreach (get_posts(['post_type' => 'em-form-template', 'post_status' => 'any', 'numberposts' => -1]) as $old) {
 	wp_delete_post($old->ID, true);
