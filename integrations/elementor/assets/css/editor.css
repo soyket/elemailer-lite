@@ -8,6 +8,12 @@
     display: none;
 }
 
+/* Page Settings is a separate panel (#elementor-panel-page-settings), so hide its Advanced tab explicitly. */
+#elementor-panel-page-settings .elementor-panel-navigation .elementor-panel-navigation-tab.elementor-tab-control-advanced,
+#elementor-panel-page-settings .elementor-panel-navigation .elementor-panel-navigation-tab[data-tab="advanced"]{
+    display: none;
+}
+
 /* hide editor panel settings except for needed ones updated @2.6*/
 #elementor-panel-content-wrapper #elementor-panel-page-menu-content .elementor-panel-menu-item:not(.elementor-panel-menu-item-editor-preferences,.elementor-panel-menu-item-view-page,.elementor-panel-menu-item-exit-to-dashboard,.elementor-panel-menu-item-elemailer-body-settings, .elementor-panel-menu-item-exit){
     display: none;
