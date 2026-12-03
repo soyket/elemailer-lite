@@ -36,6 +36,7 @@ Then read only what the task needs:
 - Follow .agents/rules/wordpress-security.md. Do not copy the weak patterns listed in docs/known-issues.md.
 - When you fix an item from docs/core-changes-needed.md, tick it there and in docs/tasks/backlog.md, and remove it from docs/known-issues.md in the same pull request.
 - No unrelated refactors. Keep diffs small.
+- Stop after reporting the requested task. Do not run follow-up CI checks, test-site verification, manual-gate chasing, or progress updates unless the owner explicitly asks for that follow-up. Remaining/next-step notes are handoff context only, not authorization to keep working.
 
 ## Commands
 - Syntax lint: run `php -l` on changed PHP files locally; full `composer lint:syntax` runs in CI or when Composer is available
@@ -59,4 +60,4 @@ Then read only what the task needs:
 The version appears in `elemailer-lite.php` header, `ELE_MAILER_LITE_VERSION` in `plugin.php`, `Stable tag` plus changelog in `readme.txt`. `package.json` is stale (1.1.0). Only bump versions when the owner asks.
 
 ## Handoff protocol (model or account switch)
-Before stopping: commit and push your branch, then update docs/tasks/current-task.md with done, remaining, blockers, the exact next command, and whether a playbook was updated or not applicable. The next agent must resume from the repository, not from chat history.
+Before stopping: commit and push your branch, then update docs/tasks/current-task.md with done, remaining, blockers, the exact next command if the owner asks to continue, and whether a playbook was updated or not applicable. The next agent must resume from the repository, not from chat history, and must not treat remaining/next-step notes as permission to continue without a new owner request.

@@ -150,6 +150,9 @@ Before Update take a full backup of your site just incase. Update the plugin eit
 * Security: Hardened library, template settings, REST, notice, and AJAX handling
 * Fix: Save-template restriction for the current Elementor editor
 * Fix: Regular Elementor pages no longer fatal from the document config filter
+* Fix: Cached and retried remote template library list loading
+* Tweak: Reduced confusing Elementor editor promotions and menu items in Elemailer templates
+* Tweak: Hid the Page Settings Advanced tab in Email Settings
 * Tweak: Compatibility with WordPress 7.1.5 and Elementor 4.4.2
 * Tweak: Bundled branding logo with the plugin
 = 2.8 =
