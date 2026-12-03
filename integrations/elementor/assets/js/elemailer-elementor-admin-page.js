@@ -44,6 +44,36 @@
                 $('body').on("click", "#elementor-panel-footer-sub-menu-item-save-template", ElemailerElementorAdmin._restrictSaveTemplate);
                 $('body').on("click", ".elementor-context-menu-list__group.elementor-context-menu-list__group-save", ElemailerElementorAdmin._restrictSaveTemplate);
 
+                // Elementor's current editor UI no longer renders the old panel
+                // footer save-template menu item. The save-template view is
+                // shown in the template library modal content region via the
+                // `library/save-template` route, so restrict it when shown.
+                if (elementor.templates && elementor.templates.layout && elementor.templates.layout.modalContent) {
+                    elementor.templates.layout.modalContent.on("show", function (view) {
+                        if (view && view.el && "elementor-template-library-save-template" === view.el.id) {
+                            ElemailerElementorAdmin._restrictSaveTemplateView(view);
+                        }
+                    });
+                }
+
+                // Fallback for editor builds where the region show event is
+                // not emitted: watch for the save-template view entering the DOM.
+                if (window.MutationObserver) {
+                    new MutationObserver(function () {
+                        var $saveView = $("#elementor-template-library-save-template");
+
+                        if ($saveView.length && !$saveView.find(".elemailer-save-template-restricted").length) {
+                            ElemailerElementorAdmin._restrictSaveTemplateView();
+                        }
+                    }).observe(document.body, { childList: true, subtree: true });
+                }
+
+                // Backstop: never let the save-template form submit in Lite.
+                $('body').on("submit", "#elementor-template-library-save-template-form", function (e) {
+                    e.preventDefault();
+                    ElemailerElementorAdmin._restrictSaveTemplateView();
+                });
+
                 let add_section_tmpl = $("#tmpl-elementor-add-section");
 
                 if (add_section_tmpl.length > 0) {
@@ -95,6 +125,30 @@
             }
         },
 
+        _restrictSaveTemplateView: function (view) {
+            var $view = view && view.$el ? view.$el : $("#elementor-template-library-save-template");
+
+            if (!$view.length) {
+                return;
+            }
+
+            $view.find(".elementor-template-library-blank-footer").hide();
+            $("#elementor-template-library-header-actions").hide();
+
+            if ($view.find(".elemailer-save-template-restricted").length) {
+                return;
+            }
+
+            $view.find("#elementor-template-library-save-template-form").hide();
+            $view.append(
+                '<div class="elemailer-save-template-restricted" style="text-align: center; padding: 40px 20px;">' +
+                '<div style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">' + elemailerElementorData.getProText + '</div>' +
+                '<div>' + elemailerElementorData.license_msg_save + '</div>' +
+                '<a href="https://elemailer.com/" target="_blank"><img src="' + elemailerElementorData.public_asset_dir + '/assets/img/elemailer-banner.png" style="width: 100%; max-width: 500px; display: block; margin: 16px auto 0;"></a>' +
+                '</div>'
+            );
+        },
+
         _restrictSaveTemplate: function (e) {
             console.log( 'Clicked' );
             $("#elementor-template-library-save-template-form").hide();
@@ -137,48 +191,13 @@
         },
 
         _close: function (e) {
-            console.groupEnd('Process Done.');
+            // console.groupEnd('Process Done.');
             $(document).trigger('elemailer-lite__elementor-close-before');
             setTimeout(function () {
                 $elementorscope.fadeOut();
                 $('body').removeClass('elemailer-lite__elementor-open');
             }, 300);
             $(document).trigger('elemailer-lite__elementor-close-after');
-        },
-
-        _myTemplateDelete: function (e) {
-            console.groupEnd();
-
-            if ( ! confirm( elemailerElementorData.confirmDeleteMessage ) ) {
-                return;
-            }
-
-            $.ajax({
-                url: elemailerElementorData.ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'elemailer-lite-my-template-delete-request',
-                    template_id: $(this).data('saved-template-id'),
-                    _ajax_nonce: elemailerElementorData._ajax_nonce,
-                },
-                beforeSend: function () {
-                    console.groupCollapsed('Get Template Details.');
-                },
-            })
-                .fail(function (jqXHR) {
-                    console.log(jqXHR);
-                    console.groupEnd();
-                })
-                .done(function (response) {
-                    console.log( response );
-                    console.groupEnd();
-
-                    if( response.success ) {
-                        $('#elemailer-lite-modal .elemailer-lite__sync-wrap').trigger('click');
-                    } else {
-                        console.log( 'not get Data' );
-                    }
-                });
         },
 
         _preview: function (e) {
@@ -540,7 +559,7 @@
 
             $elementorscope.find('.elemailer-lite-step-1-wrap').hide();
 
-            console.log( template_object );
+            // console.log( template_object );
 
             preview_action_html = import_template_header(template_object);
             $elementorscope.find('.elementor-templates-modal__header__items-area').append(preview_action_html);
@@ -621,7 +640,9 @@
         },
 
         _enableImport: function () {
-            console.groupEnd();
+            // Import debug logging is intentionally commented out for now.
+            // Keep the commented calls below for future troubleshooting.
+            // console.groupEnd();
 
             if ('pages' == ElemailerElementorAdmin.type) {
 
@@ -634,19 +655,19 @@
                         _ajax_nonce: elemailerElementorData._ajax_nonce,
                     },
                     beforeSend: function () {
-                        console.groupCollapsed('Get Template Details.');
+                        // console.groupCollapsed('Get Template Details.');
                     },
                 })
                     .fail(function (jqXHR) {
-                        console.log(jqXHR);
-                        console.groupEnd();
+                        // console.log(jqXHR);
+                        // console.groupEnd();
                     })
                     .done(function (response) {
-                        console.log( response );
-                        console.groupEnd();
+                        // console.log( response );
+                        // console.groupEnd();
 
                         if( response.success ) {
-                            console.log( 'get Data' );
+                            // console.log( 'get Data' );
                             ElemailerElementorAdmin.insertData = response.data;
                             if ('insert' == ElemailerElementorAdmin.action) {
                                 ElemailerElementorAdmin._insertDemo(response.data);
@@ -654,7 +675,7 @@
                                 ElemailerElementorAdmin._createTemplate(response.data);
                             }
                         } else {
-                            console.log( 'not get Data' );
+                            // console.log( 'not get Data' );
                         }
                     });
 
@@ -662,6 +683,7 @@
         },
 
         _insertDemo: function (data) {
+            // Debug logging in this import path is intentionally commented out for now.
             if (undefined !== data && undefined !== data['_elementor_data']) {
                 let templateModel = new Backbone.Model({
                     getTitle() {
@@ -683,12 +705,12 @@
                         _ajax_nonce: elemailerElementorData._ajax_nonce,
                     },
                     beforeSend: function () {
-                        console.groupCollapsed('Inserting Demo.');
+                        // console.groupCollapsed('Inserting Demo.');
                     },
                 })
                     .fail(function (jqXHR) {
-                        console.log(jqXHR);
-                        console.groupEnd();
+                        // console.log(jqXHR);
+                        // console.groupEnd();
                     })
                     .done(function (response) {
 
@@ -702,8 +724,8 @@
                             return item;
                         });
 
-                        console.log(page_content);
-                        console.groupEnd();
+                        // console.log(page_content);
+                        // console.groupEnd();
                         if (undefined !== page_content && '' !== page_content) {
                             if (undefined != $e && 'undefined' != typeof $e.internal) {
                                 elementor.channels.data.trigger('document/import', templateModel);

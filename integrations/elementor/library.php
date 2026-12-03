@@ -29,7 +29,6 @@ class Library{
         add_action( 'elementor/preview/enqueue_styles', [ $this, 'register_widget_styles' ] );
         add_action( 'wp_ajax_elemailer-lite-remote-request', [ $this, 'remote_request' ] );
         add_action( 'wp_ajax_elemailer-lite-my-template-remote-request', [ $this, 'my_template_remote_request' ] );
-        add_action( 'wp_ajax_elemailer-lite-my-template-delete-request', [ $this, 'my_template_delete_request' ] );
         add_action( 'wp_ajax_elemailer-lite-elementor-batch-process', [ $this, 'elementor_batch_process' ] );
         add_action( 'wp_ajax_elemailer-lite-elementor-batch-my-template-process', [ $this, 'my_template_elementor_batch_process' ] );
         add_action( 'wp_ajax_elemailer-sync-page-builder', [ $this, 'get_sync_page_builder' ] );
@@ -117,7 +116,6 @@ class Library{
                 'license_msg_save'     => $license_msg_save,
                 'getProText'           => __( 'Get Access!', 'elemailer-lite' ),
                 'syncCompleteMessage'  => __( 'Template library refreshed!', 'elemailer-lite' ),
-                'confirmDeleteMessage' => __( 'Are you sure you want to delete?', 'elemailer-lite' ),
                 'public_asset_dir'     => ELE_MAILER_LITE_PLUGIN_PUBLIC,
                 'getProURL'            => esc_url( 'https://elemailer.com/pricing/?utm_source=demo-import-panel&utm_campaign=elemailer-lite&utm_medium=wp-dashboard' ),
 
@@ -130,48 +128,117 @@ class Library{
     /**
      * Get default page builder list
      *
+     * Fresh cache is used for 12 hours. The transient is kept for 7 days so
+     * a temporary remote failure can fall back to the last known list instead
+     * of showing an empty library. The sync action passes $force_refresh.
+     *
      * @since 1.0.5
      *
      * @return array $templates
      */
-    public function get_default_page_builder() {
-        $api_url       = 'https://lib.elemailer.com/wp-json/wp/v2/elemailerlib/';
-        $response      = wp_remote_get( $api_url );
-        $response_body = wp_remote_retrieve_body( $response );
-        $response_data = json_decode( $response_body, true );
-        $templates     = array();
+    public function get_default_page_builder( $force_refresh = false ) {
+        $cache_key        = 'elemailer_lite_library_templates';
+        $cached           = get_transient( $cache_key );
+        $cached_templates = array();
+        $is_fresh         = false;
 
-        if ( empty( $response_data ) ) {
+        if ( is_array( $cached ) && isset( $cached['templates'] ) && is_array( $cached['templates'] ) ) {
+            $cached_templates = $cached['templates'];
+            $fetched_at       = isset( $cached['fetched_at'] ) ? absint( $cached['fetched_at'] ) : 0;
+            $is_fresh         = $fetched_at && ( time() - $fetched_at ) < 12 * HOUR_IN_SECONDS;
+        }
+
+        if ( ! $force_refresh && $is_fresh ) {
+            return $cached_templates;
+        }
+
+        $templates = $this->fetch_default_page_builder_templates();
+
+        if ( ! empty( $templates ) ) {
+            set_transient(
+                $cache_key,
+                array(
+                    'fetched_at' => time(),
+                    'templates'  => $templates,
+                ),
+                7 * DAY_IN_SECONDS
+            );
+
             return $templates;
         }
 
-        foreach ( $response_data as $page_data ) {
-            $templates['id-' . $page_data['id']] = [
-                'title'                  => $page_data['title']['rendered'],
-                'featured-image-url'     => $page_data['featured_image_src']['featured_media_full'],
-                'thumbnail-image-url'    => $page_data['featured_image_src']['featured_media_thumbnail'],
-                'elemailer-page-api-url' => $api_url . $page_data['id'],
-                'dynamic-page'           => 'no',
-                'elemailer-page-tag'     => [
-                    '423' => 'home'
-                ],
-                'site-pages-type'         => $page_data['template_type'],
-                'site-pages-page-builder' => 'elementor',
-                'site-pages-category'     => [
-                    '60' => 'business',
-                    '61' => 'free',
-                ],
-                'required-plugins'        => [
-                    [
-                        'slug' => 'elementor',
-                        'init' => 'elementor/elementor.php',
-                        'name' => 'Elementor',
-                    ]
-                ],
-            ];
+        return $cached_templates;
+    }
+
+    /**
+     * Fetch the fixed Elemailer library list.
+     *
+     * This URL is fixed by Elemailer, not user-supplied. User-supplied
+     * template URLs must go through remote_get_library_url() instead.
+     * Response items are shape-checked before use; malformed items are skipped.
+     *
+     * @return array
+     */
+    private function fetch_default_page_builder_templates() {
+        $api_url = 'https://lib.elemailer.com/wp-json/wp/v2/elemailerlib/';
+
+        for ( $attempt = 0; $attempt < 2; $attempt++ ) {
+            $response = wp_remote_get( $api_url, array( 'timeout' => 15 ) );
+
+            if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+                continue;
+            }
+
+            $response_data = json_decode( wp_remote_retrieve_body( $response ), true );
+
+            if ( empty( $response_data ) || ! is_array( $response_data ) ) {
+                continue;
+            }
+
+            $templates = array();
+
+            foreach ( $response_data as $page_data ) {
+                if ( ! is_array( $page_data ) || empty( $page_data['id'] ) || empty( $page_data['title']['rendered'] ) || empty( $page_data['featured_image_src']['featured_media_full'] ) || empty( $page_data['featured_image_src']['featured_media_thumbnail'] ) || ! isset( $page_data['template_type'] ) ) {
+                    continue;
+                }
+
+                $template_id = absint( $page_data['id'] );
+
+                if ( ! $template_id ) {
+                    continue;
+                }
+
+                $templates[ 'id-' . $template_id ] = array(
+                    'title'                  => $page_data['title']['rendered'],
+                    'featured-image-url'     => $page_data['featured_image_src']['featured_media_full'],
+                    'thumbnail-image-url'    => $page_data['featured_image_src']['featured_media_thumbnail'],
+                    'elemailer-page-api-url' => $api_url . $template_id,
+                    'dynamic-page'           => 'no',
+                    'elemailer-page-tag'     => array(
+                        '423' => 'home',
+                    ),
+                    'site-pages-type'         => $page_data['template_type'],
+                    'site-pages-page-builder' => 'elementor',
+                    'site-pages-category'     => array(
+                        '60' => 'business',
+                        '61' => 'free',
+                    ),
+                    'required-plugins'        => array(
+                        array(
+                            'slug' => 'elementor',
+                            'init' => 'elementor/elementor.php',
+                            'name' => 'Elementor',
+                        ),
+                    ),
+                );
+            }
+
+            if ( ! empty( $templates ) ) {
+                return $templates;
+            }
         }
 
-        return $templates;
+        return array();
     }
 
     /**
@@ -228,7 +295,7 @@ class Library{
             wp_send_json_error( __( 'You are not allowed to perform this action', 'elemailer-lite' ) );
         }
 
-        wp_send_json_success( $this->get_default_page_builder() );
+        wp_send_json_success( $this->get_default_page_builder( true ) );
     }
 
     /**
@@ -278,22 +345,77 @@ class Library{
     }
 
     /**
-     * Elementor My Delete Templates Request
+     * Check whether a post is an Elemailer library template.
      *
-     * @since 1.0.5
+     * Both the Elementor library post type and the elemailer_library template
+     * type are required, so arbitrary posts cannot be read or imported as
+     * Elemailer templates.
+     *
+     * @param int $post_id Post ID.
+     * @return bool
      */
-    public function my_template_delete_request() {
-        check_ajax_referer( 'elemailer-lite-check', '_ajax_nonce' );
+    private function is_elemailer_library_template( $post_id ) {
+        return 'elementor_library' === get_post_type( $post_id )
+            && 'elemailer_library' === get_post_meta( $post_id, '_elementor_template_type', true );
+    }
 
-        if ( ! current_user_can( 'edit_posts' ) ) {
-            wp_send_json_error( __( 'You are not allowed to perform this action', 'elemailer-lite' ) );
+    /**
+     * Check whether a user-supplied library URL is allowed.
+     *
+     * User-supplied URLs must stay on Elemailer's HTTPS library host.
+     *
+     * @param string $url URL to check.
+     * @return bool
+     */
+    private function is_allowed_library_url( $url ) {
+        $parts = wp_parse_url( $url );
+
+        return isset( $parts['scheme'], $parts['host'] )
+            && 'https' === $parts['scheme']
+            && 'lib.elemailer.com' === $parts['host'];
+    }
+
+    /**
+     * Fetch a user-supplied library URL after the allowlist check.
+     *
+     * wp_safe_remote_get() is used here to reduce SSRF risk. The fixed
+     * library-list URL is handled separately in
+     * fetch_default_page_builder_templates().
+     *
+     * @param string $url URL to fetch.
+     * @return array|\WP_Error
+     */
+    private function remote_get_library_url( $url ) {
+        if ( ! $this->is_allowed_library_url( $url ) ) {
+            return new \WP_Error( 'elemailer_invalid_library_url', __( 'Invalid library URL.', 'elemailer-lite' ) );
         }
 
-        $template_id = isset( $_POST['template_id'] ) ? sanitize_text_field( $_POST['template_id'] ) : '';
+        $response = wp_safe_remote_get( $url, array( 'timeout' => 15 ) );
 
-        wp_delete_post( $template_id, TRUE );
-        
-        wp_send_json_success( 1 );
+        if ( is_wp_error( $response ) ) {
+            return $response;
+        }
+
+        if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
+            return new \WP_Error( 'elemailer_library_request_failed', __( 'Library request failed.', 'elemailer-lite' ) );
+        }
+
+        return $response;
+    }
+
+    /**
+     * Check whether imported Elementor data may be written to a post.
+     *
+     * The target must be an Elemailer template post type, and the current
+     * user must be able to edit that specific post. edit_posts alone is not
+     * enough for a write to an arbitrary post ID.
+     *
+     * @param int $post_id Target post ID.
+     * @return bool
+     */
+    private function can_import_into_post( $post_id ) {
+        return in_array( get_post_type( $post_id ), array( 'em-form-template', 'em-emails-template' ), true )
+            && current_user_can( 'edit_post', $post_id );
     }
 
     /**
@@ -308,11 +430,11 @@ class Library{
             wp_send_json_error( __( 'You are not allowed to perform this action', 'elemailer-lite' ) );
         }
 
-        $template_id = isset( $_POST['template_id'] ) ? sanitize_text_field( $_POST['template_id'] ) : '';
-        $template    = get_post( $template_id );
+        $template_id = isset( $_POST['template_id'] ) ? absint( $_POST['template_id'] ) : 0;
+        $template    = $template_id ? get_post( $template_id ) : null;
 
-        if ( is_wp_error( $template ) ) {
-            wp_send_json_error( wp_remote_retrieve_body( 'No data found' ) );
+        if ( ! $template || ! $this->is_elemailer_library_template( $template_id ) || ! current_user_can( 'edit_post', $template_id ) ) {
+            wp_send_json_error( __( 'No data found', 'elemailer-lite' ) );
         }
 
         $templates = [
@@ -336,12 +458,12 @@ class Library{
             wp_send_json_error( __( 'You are not allowed to perform this action', 'elemailer-lite' ) );
         }
 
-        $api_url  = isset( $_POST['url'] ) ? sanitize_text_field( $_POST['url'] ) : '';
+        $api_url  = isset( $_POST['url'] ) ? esc_url_raw( $_POST['url'] ) : '';
         $api_url  = add_query_arg( $this->get_api_params(), $api_url );
-        $response = wp_remote_get( $api_url );
+        $response = $this->remote_get_library_url( $api_url );
 
         if ( is_wp_error( $response ) ) {
-            wp_send_json_error( wp_remote_retrieve_body( $response ) );
+            wp_send_json_error( $response->get_error_message() );
         }
 
         $body = wp_remote_retrieve_body( $response );
@@ -371,7 +493,7 @@ class Library{
 
         $template = get_post( $template_id );
 
-        if ( empty( $template ) ) {
+        if ( empty( $template ) || ! $this->is_elemailer_library_template( $template_id ) || ! current_user_can( 'edit_post', $template_id ) ) {
             wp_send_json_error( __( 'Invalid data.', 'elemailer-lite' ) );
         }
 
@@ -384,7 +506,7 @@ class Library{
         $meta    = json_decode( $elementor_data, true );
         $post_id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : '';
 
-        if ( empty( $post_id ) || empty( $meta ) ) {
+        if ( empty( $post_id ) || empty( $meta ) || ! $this->can_import_into_post( $post_id ) ) {
             wp_send_json_error( __( 'Invalid Post ID or Elementor Meta', 'elemailer-lite' ) );
         }
 
@@ -413,10 +535,10 @@ class Library{
             wp_send_json_error( __( 'Invalid API URL.', 'elemailer-lite' ) );
         }
 
-        $response = wp_remote_get( $api_url );
+        $response = $this->remote_get_library_url( $api_url );
 
         if ( is_wp_error( $response ) ) {
-            wp_send_json_error( wp_remote_retrieve_body( $response ) );
+            wp_send_json_error( $response->get_error_message() );
         }
 
         $body = wp_remote_retrieve_body( $response );
@@ -429,7 +551,7 @@ class Library{
         $meta    = json_decode( $data['_elementor_data'], true );
         $post_id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : '';
 
-        if ( empty( $post_id ) || empty( $meta ) ) {
+        if ( empty( $post_id ) || empty( $meta ) || ! $this->can_import_into_post( $post_id ) ) {
             wp_send_json_error( __( 'Invalid Post ID or Elementor Meta', 'elemailer-lite' ) );
         }
 

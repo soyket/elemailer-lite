@@ -83,7 +83,7 @@ class Base
 					<td class="content-block">
 					Email designed with Elementor ❤️ Powered by  <a target="_blank" href="https://elemailer.com?source=inemail">Elemailer</a>                           
 					<a target="_blank" href="https://elemailer.com?source=inemail">
-						<img src="https://elemailer.com/wp-content/uploads/2020/11/logo.png" style=" display: block; width: 120px; margin: auto; padding: 15px 0px 15px 0px; ">
+						<img src="<?php echo esc_url( ELE_MAILER_LITE_PLUGIN_PUBLIC . '/assets/img/elemailer-logo.png' ); ?>" alt="Elemailer" style=" display: block; width: 120px; margin: auto; padding: 15px 0px 15px 0px; ">
 					</a>
 					</td>
 				</tr>
@@ -100,6 +100,10 @@ class Base
      */
     public function display_admin_notice_logic()
     {
+        if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'elemailer_lite_notice' ) ) {
+            return;
+        }
+
         if ( isset( $_GET['elemailer_lite_notice_not_now'] ) && ! empty( $_GET['elemailer_lite_notice_not_now'] ) ) {
             if ( 1 === absint( $_GET['elemailer_lite_notice_not_now'] ) ) {
                 update_option( 'elemailer_lite_notice_not_now_time', strtotime( "now" ) );
@@ -137,14 +141,14 @@ class Base
             ],
             [
                 'label' => esc_html__('Not Now!', 'elemailer-lite'),
-                'url'   => esc_url( get_admin_url() . '?elemailer_lite_notice_not_now=1' ),
+                'url'   => esc_url( wp_nonce_url( get_admin_url() . '?elemailer_lite_notice_not_now=1', 'elemailer_lite_notice' ) ),
                 'style' => [
                     'class' => 'secondary-primary',
                 ]
             ],
             [
                 'label'        => esc_html__('Never Show!', 'elemailer-lite'),
-                'url'          => esc_url( get_admin_url() . '?elemailer_lite_notice_never_show=1' ),
+                'url'          => esc_url( wp_nonce_url( get_admin_url() . '?elemailer_lite_notice_never_show=1', 'elemailer_lite_notice' ) ),
                 'custom_style' => 'position: absolute; right: 10px; color: #ccc;',
                 'style' => [
                     'class' => 'elemailer-lite-notice-never-show',
@@ -307,6 +311,17 @@ class Base
         if ((in_array($post_type, ['em-form-template', 'em-emails-template']))) :
 
             wp_enqueue_script('elemailer-elementor-editor', ELE_MAILER_LITE_PLUGIN_URL . 'integrations/elementor/assets/js/editor.js', array('jquery'), ELE_MAILER_LITE_VERSION, true);
+
+            // Depend on Elementor's V2 app-bar packages when available so
+            // editor-chrome.js can overwrite their registered actions.
+            $chrome_dependencies = array();
+            foreach (array('elementor-v2-editor-app-bar', 'elementor-v2-editor-design-system') as $chrome_dependency) {
+                if (wp_script_is($chrome_dependency, 'registered')) {
+                    $chrome_dependencies[] = $chrome_dependency;
+                }
+            }
+
+            wp_enqueue_script('elemailer-elementor-editor-chrome', ELE_MAILER_LITE_PLUGIN_URL . 'integrations/elementor/assets/js/editor-chrome.js', $chrome_dependencies, ELE_MAILER_LITE_VERSION, true);
             wp_localize_script(
                 'elemailer-elementor-editor',
                 'elemailer_lite',

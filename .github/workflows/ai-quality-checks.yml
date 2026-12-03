@@ -1,0 +1,124 @@
+name: Quality checks
+
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.agents/**'
+  push:
+    branches-ignore:
+      - master
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.agents/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - php: '7.2'
+            os: ubuntu-22.04
+          - php: '8.3'
+            os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - name: PHP syntax lint
+        run: |
+          find . -name '*.php' -not -path '*/vendor/*' -not -path './lib/*' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - run: composer install --no-interaction --no-progress
+      - name: Unit tests
+        run: composer test:unit
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Cache wp-env downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.wp-env
+          key: ${{ runner.os }}-wp-env-${{ hashFiles('.wp-env.json', 'package-lock.json') }}
+      - name: Start wp-env
+        run: |
+          for attempt in 1 2 3; do
+            if npm run env:start; then
+              exit 0
+            fi
+            echo "wp-env start failed (attempt $attempt of 3); retrying after cleanup."
+            npm run env:stop || true
+            sleep 20
+          done
+          exit 1
+      - name: Smoke test
+        run: npm run test:smoke
+      - name: Integration tests
+        run: npm run test:integration
+      - name: Email test (real CF7 submission + screenshot)
+        run: npm run test:email
+      - name: Upload email test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: email-test-artifacts
+          path: tests/email/artifacts/
+          if-no-files-found: ignore
+      - name: Stop wp-env
+        if: always()
+        run: npm run env:stop
+
+  phpcs-changed:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+      - run: composer install --no-interaction --no-progress
+      - name: PHPCS on changed PHP files
+        run: |
+          files=$(git diff --name-only --diff-filter=ACMRT ${{ github.event.pull_request.base.sha }}...HEAD -- '*.php' | grep -v '^helpers/vendor/' || true)
+          if [ -n "$files" ]; then
+            echo "$files" | xargs phpcs --report=summary
+          else
+            echo "No PHP files changed."
+          fi

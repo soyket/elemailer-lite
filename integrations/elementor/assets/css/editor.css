@@ -8,6 +8,12 @@
     display: none;
 }
 
+/* Page Settings is a separate panel (#elementor-panel-page-settings), so hide its Advanced tab explicitly. */
+#elementor-panel-page-settings .elementor-panel-navigation .elementor-panel-navigation-tab.elementor-tab-control-advanced,
+#elementor-panel-page-settings .elementor-panel-navigation .elementor-panel-navigation-tab[data-tab="advanced"]{
+    display: none;
+}
+
 /* hide editor panel settings except for needed ones updated @2.6*/
 #elementor-panel-content-wrapper #elementor-panel-page-menu-content .elementor-panel-menu-item:not(.elementor-panel-menu-item-editor-preferences,.elementor-panel-menu-item-view-page,.elementor-panel-menu-item-exit-to-dashboard,.elementor-panel-menu-item-elemailer-body-settings, .elementor-panel-menu-item-exit){
     display: none;
@@ -119,4 +125,17 @@ font-size: 15px;
 content: 'Custom CSS, Custom HTML, Email tests, Body background controls, WooCommerce Emails, Newsletter, Subscriber, Lists, tracking and more!';
 visibility: visible;
 font-size: 10px;
+}
+
+/*
+ * Hide Elementor promotions/editor chrome that cannot be disabled through
+ * settings or the app-bar registry. Design System and Angie actions are
+ * disabled in editor-chrome.js; What's New stays here until its action ID is known.
+ */
+#elementor-navigator__footer__promotion,
+#elementor-panel-get-pro-elements-sticky,
+#elementor-editor-wrapper-v2 [aria-label="What's New"],
+#elementor-editor-wrapper-v2 [aria-label="What’s New"],
+#elementor-editor-wrapper-v2 [data-testid="e-angie-guide-card"]{
+display: none!important;
 }
