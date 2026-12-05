@@ -24,5 +24,5 @@ Use this as the default playbook when no narrower playbook matches.
 ## Handoff
 
 - Update docs when behavior, commands, or verification steps change.
-- Update `docs/tasks/current-task.md` with done, remaining, blockers, exact next step, and whether a playbook was updated or not applicable.
+- Update `docs/tasks/current-task.md` with done, remaining, blockers, exact next step, and whether a playbook was updated or not applicable. This tracking update does not authorize a `master` change; if the owner explicitly approved a `master` change and the task state changed, include the tracking update in that same approved change.
 - If this change alters the workflow, test commands, or verification path, update the matching playbook in the same branch.

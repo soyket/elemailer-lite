@@ -28,7 +28,7 @@ Then read only what the task needs:
 - Each Elementor widget repeats the same inline-style code for margin, padding and background. Email clients ignore most external CSS, so widgets write inline styles on purpose.
 
 ## Hard rules
-- Never commit to `master`. Work on a branch and open a pull request.
+- Never commit to `master` unless the owner explicitly asks for that exact `master` change. Otherwise work on a branch and open a pull request. Updating `docs/tasks/current-task.md` does not authorize a `master` change; when the owner explicitly approves a `master` change and the task state changed, include the tracking update in that same approved change.
 - Never create a Git tag or a GitHub release. Pushing any tag triggers an automatic deploy to WordPress.org (see docs/release-process.md).
 - Keep stable: CPT slugs `em-form-template` (and the reserved `em-emails-template`), REST namespace `elemailer_lite/v1`, option keys (`elemailer_lite_info`, `elemailer_hide_mail_branding`, `elemailer_lite_notice_never_show`, `elemailer_lite_notice_not_now_time`), post meta key `elemailer__template_setting`, shortcode format `[elemailer:id="ID"]`, widget names (`elemailer-*`, used by wpml-config.xml and saved Elementor data), action/filter names beginning `elemailer_lite/`. Changing any of these requires an entry in docs/decisions.md and a migration plan for existing sites.
 - Keep the free limit of 3 templates unless the task explicitly changes it. It is enforced in two places (see docs/architecture.md).
@@ -61,4 +61,4 @@ Then read only what the task needs:
 The version appears in `elemailer-lite.php` header, `ELE_MAILER_LITE_VERSION` in `plugin.php`, `Stable tag` plus changelog in `readme.txt`. `package.json` is stale (1.1.0). Only bump versions when the owner asks.
 
 ## Handoff protocol (model or account switch)
-Before stopping: commit and push your branch, then update docs/tasks/current-task.md with done, remaining, blockers, the exact next command if the owner asks to continue, and whether a playbook was updated or not applicable. The next agent must resume from the repository, not from chat history, and must not treat remaining/next-step notes as permission to continue without a new owner request.
+Before stopping: commit and push your branch, then update docs/tasks/current-task.md with done, remaining, blockers, the exact next command if the owner asks to continue, and whether a playbook was updated or not applicable. If the owner explicitly approved a `master` change, include that tracking update in the same approved `master` change when the task state changed. The next agent must resume from the repository, not from chat history, and must not treat remaining/next-step notes as permission to continue without a new owner request.
