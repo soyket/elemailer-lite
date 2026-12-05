@@ -16,6 +16,11 @@
     display: none;
 }
 
+/* Email templates do not use WordPress page layout/order/title-display controls. */
+#elementor-panel-page-settings #elementor-panel-page-settings-controls .elementor-control:not([class*="elemailer"]):not(.elementor-control-document_settings):not(.elementor-control-post_title):not(.elementor-control-post_status){
+    display: none;
+}
+
 /* hide editor panel settings except for needed ones updated @2.6*/
 #elementor-panel-content-wrapper #elementor-panel-page-menu-content .elementor-panel-menu-item:not(.elementor-panel-menu-item-editor-preferences,.elementor-panel-menu-item-view-page,.elementor-panel-menu-item-exit-to-dashboard,.elementor-panel-menu-item-elemailer-body-settings, .elementor-panel-menu-item-exit){
     display: none;
