@@ -41,6 +41,12 @@
 
             if (elementorCommon) {
 
+                // Legacy save entries: older Elementor builds rendered the panel
+                // footer save-template item and context-menu save group. Current
+                // Elementor uses the route handler below, but keep these clicks
+                // for older supported Elementor versions. Remove them only after
+                // the minimum Elementor version no longer renders these selectors
+                // and the route restriction is verified on that minimum version.
                 $('body').on("click", "#elementor-panel-footer-sub-menu-item-save-template", ElemailerElementorAdmin._restrictSaveTemplate);
                 $('body').on("click", ".elementor-context-menu-list__group.elementor-context-menu-list__group-save", ElemailerElementorAdmin._restrictSaveTemplate);
 
@@ -134,6 +140,11 @@
 
             $view.find(".elementor-template-library-blank-footer").hide();
             $("#elementor-template-library-header-actions").hide();
+            // The restricted save view must not expose Elementor's library
+            // navigation; otherwise users can leave the Pro restriction and
+            // reach Elementor templates/import from the left header menu.
+            $("#elementor-template-library-header-menu").hide();
+            $(".elementor-templates-modal__header__logo-area").hide();
 
             if ($view.find(".elemailer-save-template-restricted").length) {
                 return;
