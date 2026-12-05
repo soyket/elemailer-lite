@@ -380,6 +380,30 @@ elemailer_it_check('Document config full filter does not throw for normal pages'
 elemailer_it_check('Document config full filter emits no Elemailer PHP errors', empty($elemailer_document_errors));
 wp_delete_post($document_page_id, true);
 
+// Editor promotions: search/promotion data and widget creation stay out of Elemailer documents.
+$promotion_template_id = elemailer_it_make_template('Promotion Cleanup', 'draft', elemailer_it_data([
+	['elemailer-heading', ['title' => 'Promotion Cleanup']],
+]));
+$_GET['post'] = $promotion_template_id;
+$promotion_settings = apply_filters('elementor/editor/localize_settings', [
+	'initial_document' => ['id' => $promotion_template_id],
+	'editingPanelStickyPromotion' => ['x' => 1],
+	'proSetupPromotion' => ['x' => 1],
+	'v4Promotions' => ['x' => 1],
+	'promotionWidgets' => [['title' => 'Pro widget']],
+	'integrationWidgets' => [['title' => 'Integration widget']],
+	'elementsPresets' => [['title' => 'Preset']],
+	'atomicWidgetPromotions' => [['title' => 'Atomic promotion']],
+	'angie' => ['autoShow' => true],
+]);
+elemailer_it_check('Editor promotions remove sticky/pro setup data', !isset($promotion_settings['editingPanelStickyPromotion']) && !isset($promotion_settings['proSetupPromotion']) && !isset($promotion_settings['v4Promotions']));
+elemailer_it_check('Editor promotions clear search promotion arrays', [] === $promotion_settings['promotionWidgets'] && [] === $promotion_settings['integrationWidgets'] && [] === $promotion_settings['elementsPresets'] && [] === $promotion_settings['atomicWidgetPromotions']);
+elemailer_it_check('Editor promotions disable Angie auto-show', false === ($promotion_settings['angie']['autoShow'] ?? true));
+elemailer_it_check('Editor widget creation package is removed', !in_array('editor-widget-creation', apply_filters('elementor/editor/v2/packages', ['editor-widget-creation', 'editor-app-bar']), true));
+elemailer_it_check('Editor Get Pro banner is hidden', false === (apply_filters('elementor/editor/panel/get_pro_details', ['show_banner' => true])['show_banner'] ?? true));
+unset($_GET['post']);
+wp_delete_post($promotion_template_id, true);
+
 // Lifecycle: create limit, update, invalid/draft shortcode handling, branding.
 foreach (get_posts(['post_type' => 'em-form-template', 'post_status' => 'any', 'numberposts' => -1]) as $old) {
 	wp_delete_post($old->ID, true);
