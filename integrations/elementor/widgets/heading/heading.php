@@ -278,7 +278,7 @@ class Elemailer_Widget_Heading extends Widget_Base
 		<div style="<?php echo esc_attr($advance_style); ?>" class="heading-wrapper">
 			<?php
 			if (!empty($settings['link']['url'])) { ?>
-				<a href="<?php echo esc_attr($settings['link']['url']); ?>" <?php  echo $target . $nofollow ?> >
+				<a href="<?php echo esc_url($settings['link']['url']); ?>" <?php  echo $target . $nofollow ?> >
 				<?php } ?>
 
 				<h2 style="<?php echo esc_attr($heading_styles); ?>"><?php echo esc_html($title); ?></h2>

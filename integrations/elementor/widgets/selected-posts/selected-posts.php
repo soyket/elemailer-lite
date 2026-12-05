@@ -696,7 +696,7 @@ class Elemailer_Widget_Selected_Posts extends Widget_Base
 							<div style="<?php echo esc_attr($post_content_css_postiion); ?>text-align: <?php echo esc_attr($alignment); ?>;" class="void-email-template-post-content">
 
 								<?php if ($show_title == 'yes') : ?>
-									<a style="text-decoration: none;" href="<?php echo esc_attr(get_the_permalink($post)); ?>">
+									<a style="text-decoration: none;" href="<?php echo esc_url(get_the_permalink($post)); ?>">
 										<h3 class="void-post-title" style="<?php echo esc_attr($title_styles); ?>"><?php echo esc_html(get_the_title($post)); ?></h3>
 									</a>
 								<?php endif; ?>
@@ -708,7 +708,7 @@ class Elemailer_Widget_Selected_Posts extends Widget_Base
 								<?php if ($read_more == 'yes') : ?>
 
 									<div class="void-read-more-btn">
-										<a style="<?php echo esc_attr($read_more_styles); ?>" href="<?php echo esc_attr(get_the_permalink($post)); ?>" class="void-post-read-more"><?php echo esc_html($read_more_text); ?></a>
+										<a style="<?php echo esc_attr($read_more_styles); ?>" href="<?php echo esc_url(get_the_permalink($post)); ?>" class="void-post-read-more"><?php echo esc_html($read_more_text); ?></a>
 									</div>
 								<?php endif; ?>
 							</div>
@@ -720,7 +720,7 @@ class Elemailer_Widget_Selected_Posts extends Widget_Base
 
 								<div style="text-align: <?php echo esc_attr($alignment); ?>;<?php echo esc_attr($image_styles_right); ?>" class="elemailer-template-thumbnail">
 
-									<img style="width: 100%;" class="<?php echo esc_attr($image_position); ?>" src="<?php echo esc_attr($img_url); ?>" alt="<?php echo esc_attr(get_the_title($post)); ?>">
+									<img style="width: 100%;" class="<?php echo esc_attr($image_position); ?>" src="<?php echo esc_url($img_url); ?>" alt="<?php echo esc_attr(get_the_title($post)); ?>">
 
 								</div>
 							<?php endif; ?>

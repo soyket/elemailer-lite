@@ -798,7 +798,7 @@ class Elemailer_Widget_Latest_Posts extends Widget_Base
 								<div style="<?php echo esc_attr($post_content_css_position); ?>text-align: <?php echo esc_attr($alignment); ?>;" class="void-email-template-post-content">
 									<?php if ($show_title == 'yes') : ?>
 
-										<a style="text-decoration: none;" href="<?php echo esc_attr(the_permalink()); ?>">
+										<a style="text-decoration: none;" href="<?php echo esc_url(get_the_permalink()); ?>">
 											<h3 class="void-post-title" style="<?php echo esc_attr($title_styles); ?>"><?php echo esc_html(get_the_title()); ?></h3>
 										</a>
 
@@ -813,7 +813,7 @@ class Elemailer_Widget_Latest_Posts extends Widget_Base
 									<?php if ($read_more == 'yes') : ?>
 
 										<div class="void-read-more-btn">
-											<a style="<?php echo esc_attr($read_more_styles); ?>" href="<?php echo esc_attr(get_the_permalink()); ?>" class="void-post-read-more"><?php echo esc_html($read_more_text); ?></a>
+											<a style="<?php echo esc_attr($read_more_styles); ?>" href="<?php echo esc_url(get_the_permalink()); ?>" class="void-post-read-more"><?php echo esc_html($read_more_text); ?></a>
 										</div>
 
 									<?php endif; ?>
@@ -826,7 +826,7 @@ class Elemailer_Widget_Latest_Posts extends Widget_Base
 
 									<div style="text-align: <?php echo esc_attr($alignment); ?>;<?php echo esc_attr($image_styles_right); ?>" class="elemailer-template-thumbnail">
 
-										<img width="100%" style="width: 100%;" class="<?php echo esc_attr($image_position); ?>" src="<?php echo esc_attr($img_url); ?>" alt="<?php echo esc_attr(get_the_title()); ?>">
+										<img width="100%" style="width: 100%;" class="<?php echo esc_attr($image_position); ?>" src="<?php echo esc_url($img_url); ?>" alt="<?php echo esc_attr(get_the_title()); ?>">
 
 									</div>
 								<?php endif; ?>

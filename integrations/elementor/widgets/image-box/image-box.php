@@ -441,9 +441,11 @@ class Elemailer_Widget_Image_Box extends Widget_Base
 		$image_position = isset($settings['image_position']) ? $settings['image_position'] : 'center';
 		$alignment = isset($settings['text_align']) ? $settings['text_align'] : 'center';
 
-		$image_width = (($settings['width']['size'] ? $settings['width']['size'] : '100') . ($settings['width']['unit'] ? $settings['width']['unit'] : '%'));
-		$image_border_radius = (($settings['border_radius']['size'] ? $settings['border_radius']['size'] : '0') . ($settings['border_radius']['unit'] ? $settings['border_radius']['unit'] : '%'));
-		$image_spacing = (($settings['image_spacing']['size'] ? $settings['image_spacing']['size'] : '10') . ($settings['image_spacing']['unit'] ? $settings['image_spacing']['unit'] : 'px'));
+		$image_width_size = !empty($settings['width']['size']) ? floatval($settings['width']['size']) : 100;
+		$image_width_unit = !empty($settings['width']['unit']) && in_array($settings['width']['unit'], ['%', 'px', 'em', 'rem', 'vw'], true) ? $settings['width']['unit'] : '%';
+		$image_width = $image_width_size . $image_width_unit;
+		$image_border_radius = (!empty($settings['border_radius']['size']) ? floatval($settings['border_radius']['size']) : 0) . (!empty($settings['border_radius']['unit']) && in_array($settings['border_radius']['unit'], ['%', 'px', 'em', 'rem', 'vw'], true) ? $settings['border_radius']['unit'] : '%');
+		$image_spacing = (!empty($settings['image_spacing']['size']) ? floatval($settings['image_spacing']['size']) : 10) . (!empty($settings['image_spacing']['unit']) && in_array($settings['image_spacing']['unit'], ['%', 'px', 'em', 'rem', 'vw'], true) ? $settings['image_spacing']['unit'] : 'px');
 
 		$text_content_width = (100 - ((int) rtrim($image_width, "%")));
 		$image_position_css = '';
@@ -489,7 +491,7 @@ class Elemailer_Widget_Image_Box extends Widget_Base
 
 ?>
 		<div style="text-align: <?php echo esc_attr($alignment); ?>; <?php echo esc_attr($advance_style); ?> " class="void-email-image-box">
-			<img width="<?php echo $image_width; ?>" style="<?php echo esc_attr($image_styles); ?>" src="<?php echo esc_url($void_email_image) ?>" alt="<?php echo $void_email_image_alt; ?>" title="<?php echo $void_email_image_title; ?>">
+			<img width="<?php echo esc_attr($image_width); ?>" style="<?php echo esc_attr($image_styles); ?>" src="<?php echo esc_url($void_email_image) ?>" alt="<?php echo esc_attr($void_email_image_alt); ?>" title="<?php echo esc_attr($void_email_image_title); ?>">
 
 			<div style="<?php echo esc_attr($image_title_text_position_css); ?>text-align: <?php echo esc_attr($alignment); ?>;" class="ib-content">
 				<h3 style="<?php echo esc_attr($title_styles); ?>"><?php echo esc_html($email_image_text_title); ?></h3>

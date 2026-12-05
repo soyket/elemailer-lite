@@ -240,8 +240,12 @@ class Elemailer_Widget_Image extends Widget_Base
 		$image_link_type = (($settings['image_link_type'] != '') ? $settings['image_link_type'] : 'none');
 		$image_link = (isset($settings['image_link']['url']) ? $settings['image_link']['url'] : '');
 
+		$image_width_size = !empty($settings['width']['size']) ? floatval($settings['width']['size']) : 100;
+		$image_width_attr = !empty($settings['width']['size']) ? floatval($settings['width']['size']) : 600;
+		$image_width_unit = !empty($settings['width']['unit']) && in_array($settings['width']['unit'], ['%', 'px', 'em', 'rem', 'vw'], true) ? $settings['width']['unit'] : '%';
+
 		$image_styles  = 'margin: 0 auto;display: inline-block;';
-		$image_styles .= 'width: ' . (($settings['width']['size'] ? $settings['width']['size'] : '100') . ($settings['width']['unit'] ? $settings['width']['unit'] : '%')) . ';';
+		$image_styles .= 'width: ' . $image_width_size . $image_width_unit . ';';
 		$image_styles .= 'max-width: 100%;';
 
 		$advance_style = 'background: ' . (($settings['advance_background_type'] == 'color') ? (($settings['advance_background_color'] != '') ? $settings['advance_background_color'] . ';' : '#0000;') : 'url("' . esc_url($settings['advance_background_image']['url']) . '") no-repeat fixed center;');
@@ -254,7 +258,7 @@ class Elemailer_Widget_Image extends Widget_Base
 			<?php if ($image_link_type == 'custom_url') : ?>
 				<a href="<?php echo esc_url(do_shortcode($image_link)); ?>">
 				<?php endif; ?>
-				<img width="<?php echo ($settings['width']['size'] ? $settings['width']['size'] : '600'); ?>%" style="<?php echo esc_attr($image_styles); ?>" src="<?php echo esc_url($void_email_image) ?>" alt="<?php echo $void_email_image_alt; ?>" title="<?php echo $void_email_image_title; ?>" >
+				<img width="<?php echo esc_attr($image_width_attr); ?>%" style="<?php echo esc_attr($image_styles); ?>" src="<?php echo esc_url($void_email_image) ?>" alt="<?php echo esc_attr($void_email_image_alt); ?>" title="<?php echo esc_attr($void_email_image_title); ?>" >
 				<?php if ($image_link_type == 'custom_url') : ?>
 				</a>
 			<?php endif; ?>

@@ -444,6 +444,25 @@ elemailer_it_check('Widgets footer renders', strpos($widget_html, '123 Test Stre
 elemailer_it_check('Widgets shortcode renders', strpos($widget_html, 'Caption text') !== false);
 elemailer_it_check('Widgets latest posts renders', strpos($widget_html, 'Integration Normal Post') !== false);
 
+// Security: attachment title/alt must not break out of image attributes.
+$xss_attachment_id = wp_insert_post([
+	'post_type' => 'attachment',
+	'post_status' => 'inherit',
+	'post_title' => '<!--" onload="alert(\'elemailer-xss\')"-->',
+	'post_mime_type' => 'image/png',
+	'guid' => 'https://example.com/elemailer-xss.png',
+]);
+update_post_meta($xss_attachment_id, '_wp_attachment_image_alt', 'x" onload="alert(\'elemailer-alt-xss\')');
+$xss_template_id = elemailer_it_make_template('Image Attribute XSS', 'draft', elemailer_it_data([
+	['elemailer-image', ['void_email_image' => ['id' => $xss_attachment_id, 'url' => 'https://example.com/elemailer-xss.png'], 'width' => ['size' => '100" onload="alert(\'elemailer-width-xss\')', 'unit' => '%']]],
+	['elemailer-image-box', ['void_email_title' => 'XSS Box', 'void_email_description' => 'XSS box description', 'void_email_image' => ['id' => $xss_attachment_id, 'url' => 'https://example.com/elemailer-xss.png'], 'width' => ['size' => '100" onload="alert(\'elemailer-box-width-xss\')', 'unit' => '%']]],
+]));
+$xss_html = \Elemailer_Lite\Helpers\Util::get_template_content($xss_template_id);
+elemailer_it_check('Image attachment title cannot break out of title attribute', strpos($xss_html, 'onload="alert') === false && strpos($xss_html, 'title="&lt;!--&quot;') !== false);
+elemailer_it_check('Image attachment alt cannot break out of alt attribute', strpos($xss_html, 'alt="x" onload=') === false);
+wp_delete_post($xss_template_id, true);
+wp_delete_post($xss_attachment_id, true);
+
 // Email conversion: doctype, inline styles, section conversion, placeholders, entities.
 $email_id = elemailer_it_make_template('Email Conversion', 'publish', elemailer_it_data([
 	['elemailer-heading', ['title' => 'Fish & Chips [your-name]']],
