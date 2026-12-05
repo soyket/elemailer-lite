@@ -36,6 +36,7 @@ Then read only what the task needs:
 - Follow .agents/rules/wordpress-security.md. Do not copy the weak patterns listed in docs/known-issues.md.
 - When you fix an item from docs/core-changes-needed.md, tick it there and in docs/tasks/backlog.md, and remove it from docs/known-issues.md in the same pull request.
 - No unrelated refactors. Keep diffs small.
+- Verify identifiers before using them. Search the repo or installed WordPress/Elementor code for the exact constant, function, hook, class, file path, option key, or API before editing; do not invent names from naming patterns. `php -l` does not prove a constant or hook exists, so run the affected runtime path when a change could fail at runtime.
 - Stop after reporting the requested task. Do not run follow-up CI checks, test-site verification, manual-gate chasing, or progress updates unless the owner explicitly asks for that follow-up. Remaining/next-step notes are handoff context only, not authorization to keep working.
 
 ## Commands
