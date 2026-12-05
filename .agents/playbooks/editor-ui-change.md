@@ -15,7 +15,7 @@ Use this for Elementor editor, app-bar, menu, promotion, template-library, or ed
 - Run syntax checks for changed PHP/JS/CSS paths.
 - Test an Elemailer template and a regular Elementor page. Regular pages must not inherit Elemailer-only editor restrictions or fatals.
 - Check the browser console, network asset status, and `debug.log` for new errors.
-- Verify promotions, app-bar actions, and main-menu items match the requested Elemailer editor behavior.
+- Verify promotions, app-bar actions, main-menu items, panel search results, and widget-creation surfaces match the requested Elemailer editor behavior.
 
 ## Handoff
 

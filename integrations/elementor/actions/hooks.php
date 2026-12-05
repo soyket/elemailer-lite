@@ -46,6 +46,10 @@ class Hooks
         // Run late so Elemailer can remove promotion data after Elementor adds it.
         add_filter( 'elementor/editor/localize_settings', [$this, 'remove_editor_promotions'], 999);
 
+        // Widget creation is an Angie promotion surface, not an email-template tool.
+        add_filter( 'elementor/editor/v2/packages', [$this, 'remove_editor_widget_creation_package'], 999);
+        add_filter( 'elementor/editor/panel/get_pro_details', [$this, 'remove_editor_get_pro_banner'], 999);
+
     }
 
     /**
@@ -229,9 +233,13 @@ class Hooks
      * Remove Elementor promotion data that does not apply to email templates.
      *
      * The V2 editing panel renders its sticky promotion from
-     * `editingPanelStickyPromotion`, and Angie's guide auto-show reads
-     * `angie.autoShow`. Legacy/navigator promotions are handled in editor CSS
-     * because Elementor does not expose a clean off switch for them.
+     * `editingPanelStickyPromotion`, the Pro setup banner reads
+     * `proSetupPromotion`, and Angie's guide auto-show reads `angie.autoShow`.
+     * The panel search view also reads `promotionWidgets`,
+     * `integrationWidgets`, and `elementsPresets` directly by title/keyword,
+     * so hiding panel categories alone would not keep those entries out of
+     * search. Legacy/navigator promotions are handled in editor CSS because
+     * Elementor does not expose a clean off switch for them.
      *
      * @param mixed $settings Editor settings.
      * @return mixed
@@ -241,10 +249,21 @@ class Hooks
             return $settings;
         }
 
-        $post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only editor context check.
+        $post_id = isset( $settings['initial_document']['id'] ) ? (int) $settings['initial_document']['id'] : 0;
+        if ( ! $post_id ) {
+            $post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only editor context check.
+        }
 
         if ( $post_id && in_array( get_post_type( $post_id ), ['em-form-template', 'em-emails-template'], true ) ) {
             unset( $settings['editingPanelStickyPromotion'] );
+            unset( $settings['proSetupPromotion'] );
+            unset( $settings['v4Promotions'] );
+
+            // Search results are built from these arrays, not by panel category.
+            $settings['promotionWidgets'] = [];
+            $settings['integrationWidgets'] = [];
+            $settings['elementsPresets'] = [];
+            $settings['atomicWidgetPromotions'] = [];
 
             if ( isset( $settings['angie'] ) && is_array( $settings['angie'] ) ) {
                 $settings['angie']['autoShow'] = false;
@@ -252,6 +271,57 @@ class Hooks
         }
 
         return $settings;
+    }
+
+    /**
+     * Remove Elementor's widget-creation package from Elemailer documents.
+     *
+     * The package only listens for Elementor's create-widget event and opens
+     * the Angie install/use modal. The legacy search footer itself is handled
+     * in editor-chrome.js by removing its Marionette templates through
+     * Elementor's panel elements hook.
+     *
+     * @param mixed $packages Editor V2 package names.
+     * @return mixed
+     */
+    public function remove_editor_widget_creation_package( $packages ) {
+        if ( ! is_array( $packages ) || ! $this->is_elemailer_editor_request() ) {
+            return $packages;
+        }
+
+        return array_values( array_diff( $packages, ['editor-widget-creation'] ) );
+    }
+
+    /**
+     * Remove Elementor's panel Get Pro banner from Elemailer documents.
+     *
+     * Elementor's panel-elements template renders this banner only when the
+     * filtered `show_banner` flag is true.
+     *
+     * @param mixed $details Panel Get Pro details.
+     * @return mixed
+     */
+    public function remove_editor_get_pro_banner( $details ) {
+        if ( is_array( $details ) && $this->is_elemailer_editor_request() ) {
+            $details['show_banner'] = false;
+        }
+
+        return $details;
+    }
+
+    /**
+     * Whether the current Elementor editor request is for an Elemailer template.
+     *
+     * @return bool
+     */
+    private function is_elemailer_editor_request() {
+        $document_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only editor context check.
+
+        if ( ! $document_id ) {
+            $document_id = get_the_ID();
+        }
+
+        return $document_id && in_array( get_post_type( $document_id ), ['em-form-template', 'em-emails-template'], true );
     }
 
     // passed array, id of the page
