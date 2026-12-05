@@ -406,7 +406,8 @@ elemailer_it_check('Editor promotions remove sticky/pro setup data', !isset($pro
 elemailer_it_check('Editor promotions clear search promotion arrays', [] === $promotion_settings['promotionWidgets'] && [] === $promotion_settings['integrationWidgets'] && [] === $promotion_settings['elementsPresets'] && [] === $promotion_settings['atomicWidgetPromotions']);
 elemailer_it_check('Editor promotions disable Angie auto-show', false === ($promotion_settings['angie']['autoShow'] ?? true));
 elemailer_it_check('Editor widget creation package is removed', !in_array('editor-widget-creation', apply_filters('elementor/editor/v2/packages', ['editor-widget-creation', 'editor-app-bar']), true));
-elemailer_it_check('Editor Get Pro banner is hidden', false === (apply_filters('elementor/editor/panel/get_pro_details', ['show_banner' => true])['show_banner'] ?? true));
+$get_pro_details = apply_filters('elementor/editor/panel/get_pro_details', ['show_banner' => false, 'message' => 'Get more with Elementor Pro', 'link' => 'https://go.elementor.com/pro-widgets/']);
+elemailer_it_check('Editor Get Pro banner slot shows Elemailer promotion', true === ($get_pro_details['show_banner'] ?? false) && false !== strpos($get_pro_details['message'] ?? '', 'Elemailer Pro') && false !== strpos($get_pro_details['link'] ?? '', 'elemailer.com/pricing'));
 unset($_GET['post']);
 wp_delete_post($promotion_template_id, true);
 

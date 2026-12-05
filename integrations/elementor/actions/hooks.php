@@ -293,17 +293,22 @@ class Hooks
     }
 
     /**
-     * Remove Elementor's panel Get Pro banner from Elemailer documents.
+     * Replace Elementor's panel Get Pro banner with Elemailer's Pro promotion.
      *
-     * Elementor's panel-elements template renders this banner only when the
-     * filtered `show_banner` flag is true.
+     * Elementor's panel-elements template renders #elementor-panel-get-pro-elements
+     * only when the filtered `show_banner` flag is true. Elemailer CSS repurposes
+     * that banner area for its own Pro promotion, so hiding the banner would also
+     * remove Elemailer's promotion. Keep the banner slot, but point it at Elemailer.
      *
      * @param mixed $details Panel Get Pro details.
      * @return mixed
      */
     public function remove_editor_get_pro_banner( $details ) {
         if ( is_array( $details ) && $this->is_elemailer_editor_request() ) {
-            $details['show_banner'] = false;
+            $details['show_banner'] = true;
+            $details['message'] = esc_html__( 'Get More with Elemailer Pro', 'elemailer-lite' );
+            $details['link'] = 'https://elemailer.com/pricing/';
+            $details['button_text'] = esc_html__( 'Get Access!', 'elemailer-lite' );
         }
 
         return $details;
