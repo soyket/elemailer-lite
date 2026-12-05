@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-05T11:57:10+00:00\n"
+"POT-Creation-Date: 2026-12-05T12:09:31+00:00\n"
 "Project-Id-Version: Elemailer Lite 2.8.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/elemailer-lite\n"
 "X-Domain: elemailer-lite\n"
@@ -187,16 +187,16 @@ msgstr ""
 msgid "Use elemailer lite template"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:309
+#: integrations/elementor/actions/hooks.php:308
 msgid "Get More with Elemailer Pro"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:311
+#: integrations/elementor/actions/hooks.php:310
 #: integrations/elementor/library.php:117
 msgid "Get Access!"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:371
+#: integrations/elementor/actions/hooks.php:370
 #: integrations/elementor/widgets/button/button.php:229
 #: integrations/elementor/widgets/divider/divider.php:168
 #: integrations/elementor/widgets/footer/footer.php:186
@@ -213,7 +213,7 @@ msgstr ""
 msgid "Background Type"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:377
+#: integrations/elementor/actions/hooks.php:376
 #: integrations/elementor/widgets/button/button.php:142
 #: integrations/elementor/widgets/button/button.php:233
 #: integrations/elementor/widgets/divider/divider.php:79
@@ -243,7 +243,7 @@ msgstr ""
 msgid "Color"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:378
+#: integrations/elementor/actions/hooks.php:377
 #: integrations/elementor/widgets/button/button.php:234
 #: integrations/elementor/widgets/divider/divider.php:173
 #: integrations/elementor/widgets/footer/footer.php:191
@@ -262,7 +262,7 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:386
+#: integrations/elementor/actions/hooks.php:385
 #: integrations/elementor/widgets/button/button.php:242
 #: integrations/elementor/widgets/divider/divider.php:181
 #: integrations/elementor/widgets/footer/footer.php:199
@@ -279,7 +279,7 @@ msgstr ""
 msgid "Background Color"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:407
+#: integrations/elementor/actions/hooks.php:406
 #: integrations/elementor/widgets/button/button.php:259
 #: integrations/elementor/widgets/divider/divider.php:198
 #: integrations/elementor/widgets/footer/footer.php:216
