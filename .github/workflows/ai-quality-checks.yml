@@ -118,7 +118,7 @@ jobs:
         run: |
           files=$(git diff --name-only --diff-filter=ACMRT ${{ github.event.pull_request.base.sha }}...HEAD -- '*.php' | grep -v '^helpers/vendor/' || true)
           if [ -n "$files" ]; then
-            echo "$files" | xargs phpcs --report=summary
+            echo "$files" | xargs vendor/bin/phpcs --report=summary
           else
             echo "No PHP files changed."
           fi
