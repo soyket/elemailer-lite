@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-05T07:56:33+00:00\n"
+"POT-Creation-Date: 2026-12-05T08:21:37+00:00\n"
 "Project-Id-Version: Elemailer Lite 2.8.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/elemailer-lite\n"
 "X-Domain: elemailer-lite\n"
@@ -164,30 +164,30 @@ msgstr ""
 msgid "elemailer form template create"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:120
+#: integrations/elementor/actions/hooks.php:124
 msgid "Use Elemailer Lite"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:122
-#: integrations/elementor/actions/hooks.php:158
+#: integrations/elementor/actions/hooks.php:126
+#: integrations/elementor/actions/hooks.php:162
 msgid "Yes"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:123
-#: integrations/elementor/actions/hooks.php:159
+#: integrations/elementor/actions/hooks.php:127
+#: integrations/elementor/actions/hooks.php:163
 msgid "No"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:132
-#: integrations/elementor/actions/hooks.php:168
+#: integrations/elementor/actions/hooks.php:136
+#: integrations/elementor/actions/hooks.php:172
 msgid "Select elemailer lite template"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:156
+#: integrations/elementor/actions/hooks.php:160
 msgid "Use elemailer lite template"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:296
+#: integrations/elementor/actions/hooks.php:366
 #: integrations/elementor/widgets/button/button.php:229
 #: integrations/elementor/widgets/divider/divider.php:168
 #: integrations/elementor/widgets/footer/footer.php:186
@@ -204,7 +204,7 @@ msgstr ""
 msgid "Background Type"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:302
+#: integrations/elementor/actions/hooks.php:372
 #: integrations/elementor/widgets/button/button.php:142
 #: integrations/elementor/widgets/button/button.php:233
 #: integrations/elementor/widgets/divider/divider.php:79
@@ -234,7 +234,7 @@ msgstr ""
 msgid "Color"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:303
+#: integrations/elementor/actions/hooks.php:373
 #: integrations/elementor/widgets/button/button.php:234
 #: integrations/elementor/widgets/divider/divider.php:173
 #: integrations/elementor/widgets/footer/footer.php:191
@@ -253,7 +253,7 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:311
+#: integrations/elementor/actions/hooks.php:381
 #: integrations/elementor/widgets/button/button.php:242
 #: integrations/elementor/widgets/divider/divider.php:181
 #: integrations/elementor/widgets/footer/footer.php:199
@@ -270,7 +270,7 @@ msgstr ""
 msgid "Background Color"
 msgstr ""
 
-#: integrations/elementor/actions/hooks.php:332
+#: integrations/elementor/actions/hooks.php:402
 #: integrations/elementor/widgets/button/button.php:259
 #: integrations/elementor/widgets/divider/divider.php:198
 #: integrations/elementor/widgets/footer/footer.php:216
