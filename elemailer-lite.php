@@ -16,10 +16,10 @@ defined('ABSPATH') || exit;
  */
 
 // Run auto loader
-require 'autoloader.php';
+require __DIR__ . '/autoloader.php';
 
 // Run plugin initialization file
-require 'plugin.php';
+require __DIR__ . '/plugin.php';
 
 /**
  * Plugin activation hook. will be call after activate the plugin.
@@ -41,7 +41,7 @@ add_action( 'plugins_loaded', function () {
         // active hook before plugin load
         do_action('elemailer_lite/before_load');
         // run global function file
-        require 'core/global.php';
+        require __DIR__ . '/core/global.php';
         // plugin activation function call
         Elemailer_Lite\Plugin::instance()->init();
         // active hook after plugin load
