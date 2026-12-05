@@ -278,7 +278,8 @@ class Base
         $post_type = get_post_type();
 
         if ((in_array($post_type, ['em-form-template', 'em-emails-template']))) :
-            $version = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? time() : ELE_MAILER_LITE_VERSION;
+            $css_path = ELE_MAILER_LITE_PLUGIN_PATH . 'integrations/elementor/assets/css/editor.css';
+            $version = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? time() : ( file_exists( $css_path ) ? filemtime( $css_path ) : ELE_MAILER_LITE_VERSION );
             wp_enqueue_style('elemailer-elementor-editor', ELE_MAILER_LITE_PLUGIN_URL . 'integrations/elementor/assets/css/editor.css', false, $version );
         endif;
     }
@@ -321,7 +322,9 @@ class Base
                 }
             }
 
-            wp_enqueue_script('elemailer-elementor-editor-chrome', ELE_MAILER_LITE_PLUGIN_URL . 'integrations/elementor/assets/js/editor-chrome.js', $chrome_dependencies, ELE_MAILER_LITE_VERSION, true);
+            $chrome_path = ELE_MAILER_LITE_PLUGIN_PATH . 'integrations/elementor/assets/js/editor-chrome.js';
+            $chrome_version = file_exists( $chrome_path ) ? filemtime( $chrome_path ) : ELE_MAILER_LITE_VERSION;
+            wp_enqueue_script('elemailer-elementor-editor-chrome', ELE_MAILER_LITE_PLUGIN_URL . 'integrations/elementor/assets/js/editor-chrome.js', $chrome_dependencies, $chrome_version, true);
             wp_localize_script(
                 'elemailer-elementor-editor',
                 'elemailer_lite',

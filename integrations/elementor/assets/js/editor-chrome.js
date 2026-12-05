@@ -29,6 +29,12 @@
         'tmpl-elementor-panel-elements-widget-creation-search-footer'
     ];
 
+    function removeStickyPromotionConfig() {
+        if (window.elementor && elementor.config) {
+            delete elementor.config.editingPanelStickyPromotion;
+        }
+    }
+
     function disableEditorActions() {
         var appBar = window.elementorV2 && window.elementorV2.editorAppBar;
 
@@ -125,13 +131,18 @@
         });
     }
 
+    removeStickyPromotionConfig();
     disableEditorActions();
     registerPanelElementsFilter();
-    window.addEventListener('elementor:init', registerPanelElementsFilter, { once: true });
+    window.addEventListener('elementor:init', function () {
+        removeStickyPromotionConfig();
+        registerPanelElementsFilter();
+    }, { once: true });
 
     // Fallback for package registration order differences across Elementor versions.
     if (document.readyState !== 'complete') {
         window.addEventListener('load', function () {
+            removeStickyPromotionConfig();
             disableEditorActions();
             registerPanelElementsFilter();
         }, { once: true });
