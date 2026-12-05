@@ -129,8 +129,10 @@ font-size: 10px;
 
 /*
  * Hide Elementor promotions/editor chrome that cannot be disabled through
- * settings or the app-bar registry. Design System and Angie actions are
- * disabled in editor-chrome.js; What's New stays here until its action ID is known.
+ * settings or the app-bar registry. The widget-edit sticky promotion is
+ * PHP-template output in Elementor's panel template, so CSS remains the
+ * fallback for that path. Design System and Angie actions are disabled in
+ * editor-chrome.js; What's New stays here until its action ID is known.
  */
 #e-notice-bar,
 #elementor-navigator__footer__promotion,

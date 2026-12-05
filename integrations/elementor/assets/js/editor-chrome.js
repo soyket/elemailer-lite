@@ -29,6 +29,12 @@
         'tmpl-elementor-panel-elements-widget-creation-search-footer'
     ];
 
+    /*
+     * Elementor's V2 editing panel reads the sticky Pro promotion from
+     * elementor.config.editingPanelStickyPromotion. PHP removes that data for
+     * Elemailer documents; this guard covers load-order/template paths where
+     * the config value is still present when the panel renders.
+     */
     function removeStickyPromotionConfig() {
         if (window.elementor && elementor.config) {
             delete elementor.config.editingPanelStickyPromotion;
