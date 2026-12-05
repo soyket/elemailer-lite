@@ -149,6 +149,10 @@ Before Update take a full backup of your site just incase. Update the plugin eit
 = 2.8.2 =
 * Security: Fixed stored XSS via attachment title in image widgets
 * Security: Hardened image attribute and URL escaping in widgets
+* Fix: Notice dismiss script no longer prints invalid JavaScript in wp-admin
+* Fix: Restricted save-template view no longer exposes confusing Elementor library navigation
+* Tweak: Improved editor UI/UX by removing confusing elements from Elemailer template editing screens
+* Compatibility: Avoided PHP 8.5 reflection deprecation in Elementor experiment handling
 = 2.8.1 =
 * Security: Hardened library, template settings, REST, notice, and AJAX handling
 * Fix: Regular Elementor pages no longer fatal from the document config filter
