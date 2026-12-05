@@ -8,9 +8,11 @@
     display: none;
 }
 
-/* Page Settings is a separate panel (#elementor-panel-page-settings), so hide its Advanced tab explicitly. */
+/* Page Settings is a separate panel (#elementor-panel-page-settings), so hide its Advanced and Style tabs explicitly. */
 #elementor-panel-page-settings .elementor-panel-navigation .elementor-panel-navigation-tab.elementor-tab-control-advanced,
-#elementor-panel-page-settings .elementor-panel-navigation .elementor-panel-navigation-tab[data-tab="advanced"]{
+#elementor-panel-page-settings .elementor-panel-navigation .elementor-panel-navigation-tab[data-tab="advanced"],
+#elementor-panel-page-settings .elementor-panel-navigation .elementor-panel-navigation-tab.elementor-tab-control-style,
+#elementor-panel-page-settings .elementor-panel-navigation .elementor-panel-navigation-tab[data-tab="style"]{
     display: none;
 }
 
