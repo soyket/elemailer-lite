@@ -67,6 +67,9 @@ class Notice
      */
     public static function enqueue_scripts()
     {
+        // Build the nonce in PHP first; a literal PHP tag inside the JS string breaks parsing.
+        $nonce = esc_js(wp_create_nonce('elemailer-notices'));
+
         echo "
 			<script>
 			jQuery(document).ready(function ($) {
@@ -81,7 +84,7 @@ class Notice
 						type: 'POST',
 						data: {
 							action 	: 'elemailer-notices',
-							_ajax_nonce : '<?php echo esc_js(wp_create_nonce('elemailer-notices')); ?>',
+							_ajax_nonce : '$nonce',
 							id 		: id,
 							meta 	: meta,
 							time 	: time,

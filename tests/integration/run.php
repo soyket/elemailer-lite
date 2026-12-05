@@ -285,6 +285,12 @@ elemailer_it_check('C4 REST read does not expose normal post titles', empty($dat
 // Security: C5 notice dismissal allowlist and nonce.
 wp_set_current_user($contributor_id);
 delete_user_meta($contributor_id, 'evil_meta');
+ob_start();
+\Elemailer_Lite\Helpers\Notice::enqueue_scripts();
+$notice_script = ob_get_clean();
+elemailer_it_check('notice dismiss script has no literal PHP tag', strpos($notice_script, '<?php') === false);
+elemailer_it_check('notice dismiss script includes AJAX action', strpos($notice_script, 'elemailer-notices') !== false);
+
 elemailer_it_ajax('elemailer-notices', [
 	'_ajax_nonce' => wp_create_nonce('elemailer-notices'),
 	'id' => 'evil_meta',

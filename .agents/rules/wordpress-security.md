@@ -23,6 +23,7 @@ These rules come from patterns actually present in the code (see docs/known-issu
 - `Helpers\Notice::markup()` prints `message` and `data` unescaped. Only pass plugin-controlled strings to `Notice::push()`.
 - In widget `render()` methods, escape every value that goes into a `style`, `href`, `src`, `alt` or `title` attribute (`esc_attr`, `esc_url`). Most widgets do; `heading.php`, `image.php` and `image-box.php` do not fully (core-changes item C16). Do not use `esc_attr()` for URLs.
 - In the Elementor panel templates (`public/views/templates.php`), use `{{ }}` (escaped) and not `{{{ }}}` for any value that comes from the remote library.
+- For PHP-generated JavaScript, prefer `wp_enqueue_script()` with `wp_localize_script()` or `wp_add_inline_script()` over echoing a `<script>` block. If an inline script is unavoidable, compute nonces/URLs in PHP first, escape JS strings with `esc_js()` or JSON encoding, scope the output to the screens that need it, and never place `<?php ... ?>` inside a quoted PHP string.
 
 ## Outbound requests
 - User-supplied library URLs must use `wp_safe_remote_get()` with the `lib.elemailer.com` HTTPS allowlist, a timeout, and `WP_Error` handling (C2). The fixed library-list URL uses `wp_remote_get()` because some environments resolve `lib.elemailer.com` to a non-external address that `wp_safe_remote_get()` rejects; do not widen that exception to user-supplied URLs.

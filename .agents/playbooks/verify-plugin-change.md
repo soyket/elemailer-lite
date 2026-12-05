@@ -17,6 +17,7 @@ Use this as the default playbook when no narrower playbook matches.
 - Run `npm run test:smoke`, `npm run test:integration`, and `npm run test:email` when the change touches WordPress runtime behavior and Docker is available, or rely on GitHub Actions for the same sequence. Locally, run only the smallest relevant runtime test when CI will cover the full sequence. When the change touches Elementor Pro Forms or email output and Elementor Pro is active on the test site, also run `npm run test:email:pro`; public CI does not run it because Pro is licensed.
 - Run `composer lint:phpcs:changed` when Composer is available and PHP files changed; otherwise rely on PR CI PHPCS and fix new issues in changed lines.
 - Manually test in WordPress with Elementor active and `WP_DEBUG` on when the change affects admin, editor, template, or email behavior. Check for new `debug.log` notices.
+- If PHP emits JavaScript/HTML, verify the emitted output itself: no literal `<?php` in generated JS, generated JS parses or the relevant admin page has no new console error, and admin-wide inline scripts are checked on a non-Elementor admin page too.
 
 ## Handoff
 
