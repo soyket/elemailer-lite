@@ -17,7 +17,7 @@ Then read only what the task needs:
 - Keep command output small: run PHPCS on changed files only (`composer lint:phpcs:changed`), and summarize findings in docs/tasks/current-task.md instead of pasting long logs.
 
 ## Facts you must know
-- Plugin version is 2.8. WordPress 5.8+. readme.txt says PHP 7.2, but the bundled Composer code (`helpers/vendor`) refuses to run below **PHP 7.2.5**, so treat 7.2.5 as the real minimum. Write code that works on 7.2.5: no typed properties, arrow functions, `match`, named arguments, nullsafe `?->`, `str_contains()`, `??=`.
+- Read the current plugin version and declared Elementor compatibility from `elemailer-lite.php`, and WordPress and PHP requirements and tested-up-to metadata from `readme.txt`. These are release declarations; use the release handoff for versions actually tested. `readme.txt` says PHP 7.2, but the bundled Composer code (`helpers/vendor`) refuses to run below **PHP 7.2.5**, so treat 7.2.5 as the real minimum. Write code that works on 7.2.5: no typed properties, arrow functions, `match`, named arguments, nullsafe `?->`, `str_contains()`, `??=`.
 - Text domain `elemailer-lite`. Namespace `Elemailer_Lite`. Constants prefix `ELE_MAILER_LITE_`.
 - Classes are autoloaded from a lowercase, hyphenated path (see docs/architecture.md, Autoloader). Name new classes and files to match.
 - Do not edit `helpers/vendor/` (Composer output: symfony/css-selector 5.4.3, symfony/polyfill-php80 1.24.0, tijsverkoyen/css-to-inline-styles 2.2.4). `helpers/src/` is an unused copy of the inliner, and `lib/` only holds an `index.php` stub.
@@ -58,7 +58,7 @@ Then read only what the task needs:
 - docs/tasks/current-task.md updated
 
 ## Version bump (manual, 4 places)
-The version appears in `elemailer-lite.php` header, `ELE_MAILER_LITE_VERSION` in `plugin.php`, `Stable tag` plus changelog in `readme.txt`. `package.json` is stale (1.1.0). Only bump versions when the owner asks.
+Only bump versions when the owner asks. Match the `elemailer-lite.php` header, `ELE_MAILER_LITE_VERSION` in `plugin.php`, and `Stable tag` plus the newest changelog entry in `readme.txt`. Review Markdown for current release, compatibility, and test environment claims; prefer references to source files in standing instructions and preserve dated history and test handoffs. Follow the [release playbook](.agents/playbooks/release-bump.md). Keep `package.json` outside the release source of truth unless explicitly directed otherwise.
 
 ## Handoff protocol (model or account switch)
 Before stopping: commit and push your branch, then update docs/tasks/current-task.md with done, remaining, blockers, the exact next command if the owner asks to continue, and whether a playbook was updated or not applicable. If the owner explicitly approved a `master` change, include that tracking update in the same approved `master` change when the task state changed. The next agent must resume from the repository, not from chat history, and must not treat remaining/next-step notes as permission to continue without a new owner request.

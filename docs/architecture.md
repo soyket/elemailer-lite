@@ -1,9 +1,9 @@
-# Architecture (Elemailer Lite 2.8)
+# Architecture (Elemailer Lite)
 
 Written from reading the source. The Coverage section at the end lists exactly what has and has not been read. Planned changes to the files described here are in docs/core-changes-needed.md.
 
 ## Boot sequence
-1. `elemailer-lite.php` (plugin header: Version 2.8, text domain `elemailer-lite`, Elementor tested up to 3.4) requires `autoloader.php` and `plugin.php`.
+1. `elemailer-lite.php` (plugin header: current version and declared Elementor compatibility; text domain `elemailer-lite`) requires `autoloader.php` and `plugin.php`.
 2. It registers activation and deactivation hooks on `Elemailer_Lite\Plugin::instance()`.
 3. On `plugins_loaded` priority 150: if the action `elemailer/after_load` has NOT already fired, it runs `do_action('elemailer_lite/before_load')`, requires `core/global.php`, calls `Plugin::instance()->init()`, then `do_action('elemailer_lite/after_load')`. If that action has already fired, Lite does not initialize at all.
 4. On `wp_loaded`, under the same guard: `Plugin::after_wp_loaded_hooks()` calls `remove_editor_styles()`.
@@ -11,7 +11,7 @@ Written from reading the source. The Coverage section at the end lists exactly w
 `Plugin::__construct()` defines constants, runs `Autoloader::run()`, and hooks `load_textdomain` on `init`.
 
 ## Constants (plugin.php)
-`ELE_MAILER_LITE_VERSION` ('2.8'), `ELE_MAILER_LITE_PACKAGE` ('free'), `ELE_MAILER_LITE_PLUGIN_URL`, `ELE_MAILER_LITE_PLUGIN_DIR`, `ELE_MAILER_LITE_PLUGIN_PUBLIC`, `ELE_MAILER_LITE_PLUGIN_PUBLIC_DIR`.
+`ELE_MAILER_LITE_VERSION` (current plugin version, defined in `plugin.php`), `ELE_MAILER_LITE_PACKAGE` ('free'), `ELE_MAILER_LITE_PLUGIN_URL`, `ELE_MAILER_LITE_PLUGIN_DIR`, `ELE_MAILER_LITE_PLUGIN_PUBLIC`, `ELE_MAILER_LITE_PLUGIN_PUBLIC_DIR`.
 
 ## Autoloader
 `Autoloader::autoload()` ignores classes outside the `Elemailer_Lite` namespace. It strips the namespace, inserts a hyphen between a lowercase and uppercase letter, turns `_` into `-`, turns `\` into a directory separator, and lowercases. Example: `Elemailer_Lite\Integrations\Elementor\Widgets\Base` loads `integrations/elementor/widgets/base.php`. Widget classes are loaded with `require_once`, not the autoloader.
@@ -100,7 +100,7 @@ Written from reading the source. The Coverage section at the end lists exactly w
 - `Base::init()` starts `Actions\Base`, which starts `Actions\Hooks`. `Actions\Hooks` hooks Contact Form 7 `wpcf7_before_send_mail`. In `mail` and `mail_2` bodies it finds `[elemailer:id="N"]`; if the post is published the whole body is replaced by the rendered email HTML (other text in the body is discarded); otherwise the body is left unchanged.
 
 ## Translations and WPML
-`wpml-config.xml` lists translatable fields for `elemailer-*` widgets. It also contains entries for `elemailer-wc-*` widgets (billing address, description, footer, header, new account, order notes, shipping address) that are not part of the 13 Lite widgets. `languages/elemailer-lite.pot` is generated (header: Project-Id-Version Elemailer Lite 2.8, created 2025-08-05 by WP-CLI 2.12.0, text domain `elemailer-lite`) and holds source file and line references, so it changes with every code edit; a GitHub Action rebuilds it on pushes to `master`.
+`wpml-config.xml` lists translatable fields for `elemailer-*` widgets. It also contains entries for `elemailer-wc-*` widgets (billing address, description, footer, header, new account, order notes, shipping address) that are not part of the 13 Lite widgets. `languages/elemailer-lite.pot` is generated (text domain `elemailer-lite`) and holds source file and line references, so it changes with every code edit; a GitHub Action rebuilds it on pushes to `master`.
 
 ## Settings and options
 `elemailer_lite_info`, `elemailer_hide_mail_branding`, `elemailer_lite_notice_never_show`, `elemailer_lite_notice_not_now_time`.
