@@ -9,7 +9,7 @@ Prerequisites:
 - Docker
 - PHP and Composer for unit tests and PHPCS
 
-The environment pins WordPress 7.1.5, PHP 8.3, Elementor 4.4.2, and Contact Form 7 6.2.6. `WP_DEBUG`, `WP_DEBUG_LOG`, and `SCRIPT_DEBUG` are enabled; `WP_DEBUG_DISPLAY` is disabled so PHP notices/deprecations are logged instead of corrupting REST JSON responses during tests. WordPress 7.1.5 is required because Contact Form 7 6.2.6 requires WordPress 7.1 or newer.
+See [`.wp-env.json`](../.wp-env.json) for the pinned WordPress, PHP, Elementor, and Contact Form 7 versions. `WP_DEBUG`, `WP_DEBUG_LOG`, and `SCRIPT_DEBUG` are enabled; `WP_DEBUG_DISPLAY` is disabled so PHP notices/deprecations are logged instead of corrupting REST JSON responses during tests. Keep the pinned WordPress version compatible with the pinned Contact Form 7 version.
 
 Commands:
 
@@ -25,7 +25,7 @@ npm run env:stop
 Use `npm run env:destroy` when you want to delete the wp-env containers and volumes and start again from a clean site.
 
 ## Requirements (from code and readme.txt)
-- WordPress 5.8 or newer (tested up to 6.8.2 per readme)
+- WordPress 5.8 or newer; see [`readme.txt`](../readme.txt) for the declared tested-up-to value
 - PHP 7.2.5 or newer in practice (readme.txt says 7.2, but the bundled Composer code refuses to run below 7.2.5)
 - Elementor active, version 3.0.11 or newer (the plugin shows an error notice and does not load its Elementor features otherwise)
 - Optional: Elementor Pro (Form widget email actions) and Contact Form 7 (shortcode mode)

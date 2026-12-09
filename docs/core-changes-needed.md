@@ -39,7 +39,7 @@ Rules for working from this list:
 ## Compatibility and metadata
 
 - [ ] **C20** PHP minimum. `readme.txt` says `Requires PHP: 7.2`, but `helpers/vendor/composer/platform_check.php` requires PHP 7.2.5 or newer and raises a fatal error below that (symfony/css-selector 5.4.3 needs `>=7.2.5`). **Owner decision:** raise the stated minimum to 7.2.5 in `readme.txt` (and the plugin header if added), or rebuild `helpers/vendor` without the platform check.
-- [ ] **C21** Elementor version strings. `integrations/elementor/base.php` checks `ELEMENTOR_VERSION >= 3.0.11` but its three notices say 3.4; `elemailer-lite.php` header says `Elementor tested up to: 3.4`. Make the notices use one constant that matches the check, and update the header after testing against the current Elementor.
+- [ ] **C21** Elementor version strings. `integrations/elementor/base.php` checks `ELEMENTOR_VERSION >= 3.0.11` but its three notices say 3.4. See `elemailer-lite.php` for declared Elementor tested-up-to metadata. Make the notices use one constant that matches the check, and update the header after testing against the current Elementor.
 - [ ] **C22** `public/assets/css/elemailer-mail.css` contains selectors for the legacy Elementor markup (`.elementor-column-wrap`, `.elementor-row`, `.elementor-section-wrap`). Test email output with the current Elementor in both default and Optimized DOM modes before changing layout CSS. No change proposed yet.
 - [ ] **C23** `app/form-template/cpt.php` allowed settings fields (`subject`, `emailTo`, `emailFrom`, `emailReplyTo`) are never sent by the modal, which only has the name field. **Owner decision:** add the fields to `public/views/template-create-modal.php` or remove them from the allowed list.
 
@@ -53,7 +53,7 @@ Rules for working from this list:
 ## Release tooling
 
 - [x] **C28** `.distignore`: `.Gruntfile.js` should be `Gruntfile.js`; also exclude `package.json` and `package-lock.json` if they should not ship. Fixed 2026-11-27 on branch `ai-native-dev-setup`: the typo is corrected and `Gruntfile.js`, `package.json`, `package-lock.json`, and `README.md` are excluded from the WordPress.org package.
-- [ ] **C29** `Gruntfile.js`: rtlcss, cssmin and uglify read `assets/css` and `assets/js` at the repo root, which do not exist; `version-bump` rewrites a three-part version from `package.json` (1.1.0) while the plugin is 2.8. (The `copy` excludes for `docs/`, `AGENTS.md`, `CLAUDE.md`, and `.agents/` were added 2026-11-27.)
+- [ ] **C29** `Gruntfile.js`: rtlcss, cssmin and uglify read `assets/css` and `assets/js` at the repo root, which do not exist; `version-bump` rewrites a three-part version from `package.json`, which can differ from the plugin version in `elemailer-lite.php`. (The `copy` excludes for `docs/`, `AGENTS.md`, `CLAUDE.md`, and `.agents/` were added 2026-11-27.)
 - [ ] **C30** `package.json`: `start` and `build` run `wp-scripts` but there is no `src/` directory; version is stale; `@wordpress/scripts` is `^19.2.2`. **Owner decision:** keep, update or remove.
 - [ ] **C31** `.gitattributes`: duplicate entries and rules for `/Build/` and `/Tests/` that do not exist (cosmetic).
 

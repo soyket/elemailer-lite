@@ -11,7 +11,7 @@ Found by reading the source on 2026-11-11. Fixed items are removed from this lis
 ## Robustness
 - `Plugin::init()` calls `Util::minify_css()` on every request, writing `app/form-template/view/default-elementor-style.php` each time. This breaks on read-only file systems, costs I/O on every page load, and dirties a Git-tracked file during local development. (C10)
 - Effective PHP minimum is 7.2.5: `helpers/vendor/composer/platform_check.php` stops PHP below 7.2.5 with a fatal error, while `readme.txt` says `Requires PHP: 7.2`. (C20)
-- `Elementor\Base` notices say Elementor 3.4 is needed but the check is `ELEMENTOR_VERSION >= 3.0.11`. The plugin header says 'Elementor tested up to: 3.4'. (C21)
+- `Elementor\Base` notices say Elementor 3.4 is needed but the check is `ELEMENTOR_VERSION >= 3.0.11`. See `elemailer-lite.php` for declared Elementor tested-up-to metadata. (C21)
 - Some strings use the text domain `elemailer` instead of `elemailer-lite` (`Actions\Hooks::register_document_config()` and the Terms description in the Latest Posts widget). (C18)
 - `Plugin::load_js_css_admin()`, `Plugin::show_free_version_limitation()` and `Base::modal_view()` use `get_current_screen()` without checking it is set. (C13)
 - Latest Posts widget: when the term 'current' is chosen and the current post has no terms in that taxonomy, `get_the_terms()` returns false and the code loops over it without checking, which raises a PHP warning. (C12)
@@ -24,6 +24,6 @@ Found by reading the source on 2026-11-11. Fixed items are removed from this lis
 - The PHP actions `elemailer-lite-my-template-remote-request` and `elemailer-lite-elementor-batch-my-template-process`: no caller in the Lite panel script. (C3)
 
 ## Release tooling
-- `Gruntfile.js` rtlcss, cssmin and uglify read `assets/css` and `assets/js` at the repo root, which do not exist (assets live under `public/assets`). `version-bump` only rewrites a three-part version (x.y.z) in the plugin header and takes the number from `package.json` (1.1.0). The plugin version is 2.8, so it does not match. (C29)
+- `Gruntfile.js` rtlcss, cssmin and uglify read `assets/css` and `assets/js` at the repo root, which do not exist (assets live under `public/assets`). `version-bump` only rewrites a three-part version (x.y.z) in the plugin header and takes the number from `package.json`, which can differ from the plugin version in `elemailer-lite.php`. (C29)
 - `package.json` scripts `start` and `build` run `wp-scripts` but there is no `src/` directory. (C30)
 - `.gitattributes` has duplicate entries and mentions folders that do not exist (`/Build/`, `/Tests/`). (C31)

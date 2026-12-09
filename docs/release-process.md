@@ -11,9 +11,10 @@
 
 ## Manual release checklist
 1. Update the version in `elemailer-lite.php` (header), `plugin.php` (`ELE_MAILER_LITE_VERSION`), and `readme.txt` (`Stable tag` and changelog entry). Update `Tested up to` if needed.
-2. Run the manual smoke test in .agents/rules/testing.md.
-3. Merge to `master`.
-4. Tag the release (this deploys to WordPress.org).
+2. Review Markdown for current release, compatibility, and test environment claims using the [release playbook](../.agents/playbooks/release-bump.md). Record the versions tested in `docs/tasks/current-task.md`.
+3. Run the manual smoke test in .agents/rules/testing.md.
+4. Merge to `master` only with explicit owner approval.
+5. The owner directs any release tagging; pushing a tag deploys to WordPress.org. Agents must never create a tag or GitHub release.
 
 ## Package contents
 The `.distignore` on this branch excludes AGENTS.md, CLAUDE.md, .agents, docs, tests, root vendor, composer files, and phpcs.xml.dist. `helpers/vendor` is NOT excluded because the plugin needs it at runtime. `.gitattributes` also marks these AI and tooling files `export-ignore`, so GitHub source archives leave them out.
